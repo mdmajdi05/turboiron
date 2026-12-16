@@ -1,0 +1,233 @@
+{
+  "home": {
+    "processSteps": [
+      {
+        "n": "01",
+        "icon": "search",
+        "title": "Find the part",
+        "body": "Search by OEM number, NSN, CAGE, manufacturer, equipment platform or description."
+      },
+      {
+        "n": "02",
+        "icon": "file-check",
+        "title": "Send your requirement",
+        "body": "Share the part number, quantity and the equipment details relevant to your enquiry."
+      },
+      {
+        "n": "03",
+        "icon": "shield-check",
+        "title": "Review the quote",
+        "body": "Check the confirmed part details, condition, documentation and commercial terms."
+      },
+      {
+        "n": "04",
+        "icon": "truck",
+        "title": "Coordinate delivery",
+        "body": "Discuss destination, packing and export requirements for the order."
+      }
+    ],
+    "benefits": [
+      {
+        "icon": "scan-search",
+        "title": "Part-reference led",
+        "body": "Start with the OEM part number, NSN, CAGE or drawing reference to make the requirement clear."
+      },
+      {
+        "icon": "layers",
+        "title": "Multi-OEM requirements",
+        "body": "Share component enquiries across manufacturers and equipment in one sourcing discussion."
+      },
+      {
+        "icon": "file-check",
+        "title": "Quote-specific confirmation",
+        "body": "Fitment, condition, availability, documentation and commercial details are confirmed for the requirement."
+      }
+    ],
+    "howToSteps": [
+      {
+        "name": "Find the part",
+        "text": "Search by OEM number, NSN, CAGE, manufacturer, equipment platform or description."
+      },
+      {
+        "name": "Send your requirement",
+        "text": "Share the part number, quantity and the equipment details relevant to your enquiry."
+      },
+      {
+        "name": "Review the quote",
+        "text": "Check the confirmed part details, condition, documentation and commercial terms."
+      },
+      {
+        "name": "Coordinate delivery",
+        "text": "Discuss destination, packing and export requirements for the order."
+      }
+    ],
+    "valueCards": [
+      {
+        "icon": "search",
+        "title": "Search by Part Number",
+        "body": "Find components by OEM reference, NSN, CAGE, manufacturer or description."
+      },
+      {
+        "icon": "file-check",
+        "title": "Request a Quote",
+        "body": "Share the part reference and application details for a quote review."
+      },
+      {
+        "icon": "clipboard",
+        "title": "Documentation on Request",
+        "body": "Specify CoC, release certificate or inspection document requirements."
+      },
+      {
+        "icon": "layers",
+        "title": "Multi-OEM Sourcing",
+        "body": "Bring together component enquiries across manufacturers and equipment."
+      }
+    ]
+  },
+  "services": [
+    {
+      "icon": "search",
+      "title": "Part sourcing",
+      "text": "Share an OEM part number, manufacturer reference, NSN, CAGE or drawing reference so the requirement can be reviewed."
+    },
+    {
+      "icon": "shield-check",
+      "title": "Part-reference review",
+      "text": "Include equipment model, frame, stage, position and drawing revision when application or fitment needs to be checked."
+    },
+    {
+      "icon": "file-check",
+      "title": "Documentation requests",
+      "text": "State whether you require a Certificate of Conformance, release certificate or inspection documentation. The available scope is confirmed by quote."
+    },
+    {
+      "icon": "package",
+      "title": "Delivery and export coordination",
+      "text": "Include the destination and any packing or export-document requirements in your enquiry."
+    },
+    {
+      "icon": "layers",
+      "title": "Multi-OEM bill of materials",
+      "text": "Share a component list covering multiple manufacturers together with equipment references and available drawings."
+    },
+    {
+      "icon": "message-circle",
+      "title": "Sourcing support",
+      "text": "Add the operating context and any cross-reference information that may help clarify the part you need."
+    }
+  ],
+  "faqSections": [
+    {
+      "key": "home",
+      "label": "General questions"
+    },
+    {
+      "key": "default",
+      "label": "Quotes and sourcing"
+    },
+    {
+      "key": "part",
+      "label": "Part identification"
+    },
+    {
+      "key": "brand",
+      "label": "Manufacturer references"
+    },
+    {
+      "key": "category",
+      "label": "Component categories"
+    },
+    {
+      "key": "platform",
+      "label": "Equipment platforms"
+    },
+    {
+      "key": "guide",
+      "label": "Technical guides"
+    },
+    {
+      "key": "static",
+      "label": "Contact and documentation"
+    }
+  ],
+  "chatQuickActions": [
+    {
+      "id": "search-parts",
+      "label": "Search Parts"
+    },
+    {
+      "id": "request-quote",
+      "label": "Request Quote"
+    },
+    {
+      "id": "contact-info",
+      "label": "Contact Info"
+    },
+    {
+      "id": "documentation",
+      "label": "Documentation"
+    },
+    {
+      "id": "shipping-info",
+      "label": "Shipping Info"
+    },
+    {
+      "id": "urgent-requirement",
+      "label": "Urgent Requirement"
+    }
+  ],
+  "about": {
+    "intro": "TurboIron supports industrial buyers, maintenance teams and service companies with part-number-led sourcing enquiries for gas turbine and industrial spare parts. Customers can begin with an OEM reference, manufacturer, equipment model or supporting technical document, then share the requirement for quotation.",
+    "focusIntro": "Our work centres on helping customers describe the component they need and the equipment it belongs to. The website brings together references across turbine systems, controls, instrumentation and industrial plant components.",
+    "focusAreas": [
+      {
+        "icon": "turbine",
+        "title": "Gas turbine components",
+        "text": "Enquiries for turbine assemblies, combustion systems, hot-section components, fuel systems and auxiliary equipment."
+      },
+      {
+        "icon": "settings",
+        "title": "Controls and instrumentation",
+        "text": "Part references for control systems, sensors, monitoring equipment, electrical assemblies and related components."
+      },
+      {
+        "icon": "gear",
+        "title": "Rotating and mechanical equipment",
+        "text": "Sourcing enquiries for bearings, couplings, gear components, compressors, pumps and mechanical assemblies."
+      },
+      {
+        "icon": "valve",
+        "title": "Valves and flow systems",
+        "text": "Component enquiries covering valves, actuators, fittings, seals, filters and associated flow equipment."
+      }
+    ],
+    "approachIntro": "Each enquiry is considered in the context of the identifiers and application details supplied. Where a part reference alone is not enough to assess the requirement, equipment model, frame, stage, position, drawing number and revision can help clarify what is needed.",
+    "qualityIntro": "TurboIron encourages complete part identifiers and clear equipment context. Requested condition and documentation can be stated up front, and the details applicable to an individual requirement are set out in the quotation. A website listing is a reference point, not a confirmation of fitment, condition or availability.",
+    "whyItems": [
+      "Part-number-led enquiries supported by NSN, CAGE and drawing references.",
+      "A single sourcing discussion for requirements spanning multiple manufacturers and equipment systems.",
+      "Clear requests for condition, documentation and application review.",
+      "Quotation-based confirmation before commercial and delivery decisions are made."
+    ],
+    "closing": "Share the component references and equipment details available to you. The TurboIron team can review the enquiry and respond with the details confirmed for that requirement.",
+    "approachSteps": [
+      {
+        "title": "Understand the reference",
+        "text": "Start with the part number, manufacturer and supporting identifiers."
+      },
+      {
+        "title": "Review the application",
+        "text": "Add equipment model, frame, stage, position and drawing revision where available."
+      },
+      {
+        "title": "Prepare the quotation",
+        "text": "Review the part-specific condition, availability, documentation and commercial details confirmed for the enquiry."
+      },
+      {
+        "title": "Coordinate next steps",
+        "text": "Discuss destination, packing and export-document requirements for the order."
+      }
+    ],
+    "industryIntro": "TurboIron’s sourcing enquiries relate to component requirements for the following industrial settings and equipment applications."
+  }
+}

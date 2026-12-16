@@ -1,0 +1,240 @@
+{
+  "home": [
+    {
+      "question": "What types of industrial spare parts can I enquire about?",
+      "answer": "You can enquire about gas turbine and industrial equipment components, including turbine assemblies, combustion and fuel-system parts, compressors, controls, instrumentation, motors, valves, pumps, bearings, seals, filters and piping components."
+    },
+    {
+      "question": "How can I search for a specific component?",
+      "answer": "Enter the complete OEM part number or manufacturer reference in the search field. You can also search using an NSN, CAGE code, equipment platform or descriptive term when that information is available."
+    },
+    {
+      "question": "How do I request a quotation?",
+      "answer": "Choose Request Quote on a part listing or product page. Enter your name and email, confirm the part number and manufacturer, add the quantity and describe the requirement, then open the prepared email draft to send it to TurboIron."
+    },
+    {
+      "question": "What information should I include in an enquiry?",
+      "answer": "Include the complete part number and manufacturer, quantity, equipment model or frame, stage or position, and any drawing number or revision. Add the requested condition, destination and documentation requirements when relevant."
+    },
+    {
+      "question": "Can I send a multi-OEM bill of materials?",
+      "answer": "Yes. Send the component list with part numbers, manufacturers, quantities and the equipment context. Include drawings or supporting references where available so each line can be reviewed."
+    },
+    {
+      "question": "Does a website listing confirm fitment or availability?",
+      "answer": "No. A listing helps identify a component reference. Application compatibility, condition, availability, lead time and commercial terms are checked for the individual requirement and confirmed in the quotation."
+    },
+    {
+      "question": "Can I request certificates or inspection documents?",
+      "answer": "You can state whether you require a Certificate of Conformance, release certificate or inspection documentation. The documents applicable to the requested part and requirement are confirmed during the quotation process."
+    },
+    {
+      "question": "What if I cannot find the part on the website?",
+      "answer": "Send the part number, NSN, CAGE code, drawing reference or equipment details to the sales team. You can still submit an enquiry when the component is not shown in the online catalogue."
+    }
+  ],
+  "default": [
+    {
+      "question": "How do I identify the correct part?",
+      "answer": "Start with the complete OEM part number, including its suffix. Add the manufacturer, equipment model or frame, stage or position, and the relevant drawing revision where available."
+    },
+    {
+      "question": "Can I request several part numbers together?",
+      "answer": "Yes. Send a multi-line requirement or bill of materials with each part number, manufacturer and quantity. Include the equipment and project context that applies to the list."
+    },
+    {
+      "question": "What happens after I send a quote request?",
+      "answer": "Your prepared email draft is addressed to the TurboIron sales team. After you send it, the team can review the information and respond with the details and commercial terms confirmed for that requirement."
+    },
+    {
+      "question": "Can I enquire about a part that is not listed?",
+      "answer": "Yes. Send the part reference even when it is not displayed on the website. Include any NSN, CAGE code, drawing number, manufacturer or equipment details you have."
+    },
+    {
+      "question": "Are prices and stock levels shown online?",
+      "answer": "No. TurboIron uses a quotation-based process. Availability, condition, pricing and lead time are confirmed for the specific enquiry rather than represented as live website information."
+    }
+  ],
+  "part": [
+    {
+      "question": "Which reference should I provide for {{partNumber}}?",
+      "answer": "Use {{partNumber}} as the primary reference. Include the manufacturer, equipment model or frame, stage or position, and any drawing number or revision that applies."
+    },
+    {
+      "question": "Does this part page confirm equipment compatibility?",
+      "answer": "No. Provide the equipment model, frame, stage or position and drawing revision so the application can be reviewed against the requirement."
+    },
+    {
+      "question": "Can I request a particular condition for {{partNumber}}?",
+      "answer": "Yes. State the condition you require in your enquiry. The condition that can be offered for this specific part reference is confirmed in the quotation."
+    },
+    {
+      "question": "Can I request documentation for this part?",
+      "answer": "Include your requirements for a Certificate of Conformance, release certificate or inspection documentation. The applicable documentation is confirmed for the enquiry."
+    },
+    {
+      "question": "Does this page show current price or availability?",
+      "answer": "No. This page provides part-identification information. Current availability, condition, lead time and pricing are confirmed for the specific requirement by quote."
+    }
+  ],
+  "brand": [
+    {
+      "question": "How do I find a part associated with {{brandName}}?",
+      "answer": "Search by the complete part number or browse the component references on this manufacturer page. Check the full identifier and equipment application before submitting an enquiry."
+    },
+    {
+      "question": "How do I request a {{brandName}} component?",
+      "answer": "Open the relevant part and choose Request Quote, or contact sales with the full part number, quantity and equipment details."
+    },
+    {
+      "question": "Does a manufacturer name imply OEM affiliation?",
+      "answer": "No. Manufacturer names identify part references and equipment context. Their use does not imply that TurboIron is an authorised distributor, agent or representative."
+    },
+    {
+      "question": "Can I ask for a suffix or revision to be checked?",
+      "answer": "Yes. Include the complete part number, suffix, drawing revision and equipment model in the enquiry so the requested configuration can be reviewed."
+    },
+    {
+      "question": "Are brand-specific prices or availability shown online?",
+      "answer": "No. Prices and availability are not published as live information. They are confirmed for the specific part and requirement in the quotation."
+    }
+  ],
+  "category": [
+    {
+      "question": "What components are covered by {{categoryName}}?",
+      "answer": "This section groups component references associated with {{categoryName}}. Review each item’s part number, manufacturer and description to identify a reference relevant to your requirement."
+    },
+    {
+      "question": "How can I narrow the parts in this category?",
+      "answer": "Search by OEM part number, manufacturer reference or descriptive term. You can also combine the search with the available category and manufacturer filters."
+    },
+    {
+      "question": "Can I send an outage or maintenance parts list?",
+      "answer": "Yes. Send the requested part lines, quantities and equipment context as a combined enquiry. Include manufacturer details and drawing references where available."
+    },
+    {
+      "question": "Does a category listing confirm application fitment?",
+      "answer": "No. Category placement helps you browse related components. Application compatibility must be reviewed against the equipment model, configuration and supporting documentation."
+    },
+    {
+      "question": "Can I enquire about a component not listed here?",
+      "answer": "Yes. Send the part number, manufacturer and equipment details through Request Quote or Contact so the team can review the requirement."
+    }
+  ],
+  "platform": [
+    {
+      "question": "What does the {{platformName}} page cover?",
+      "answer": "This page brings together part references associated with {{platformName}}. Check the complete identifier and manufacturer, then provide the equipment configuration when requesting a quotation."
+    },
+    {
+      "question": "How can I check a part for my equipment model?",
+      "answer": "Provide the complete OEM part number, equipment model or frame, stage or position, and drawing revision. These details help clarify the configuration to be reviewed."
+    },
+    {
+      "question": "Can I request multiple components for one platform?",
+      "answer": "Yes. Send the required part numbers and quantities as a combined sourcing enquiry. Include the equipment configuration and available drawings."
+    },
+    {
+      "question": "Does this page show live stock?",
+      "answer": "No. This page helps you browse related component references. Current availability, condition, lead time and pricing are confirmed for each enquiry by quote."
+    },
+    {
+      "question": "Can I include drawing and documentation requirements?",
+      "answer": "Yes. Add drawing references and any Certificate of Conformance, release certificate or inspection requirements to the enquiry. The applicable documentation is confirmed by quote."
+    }
+  ],
+  "guide": [
+    {
+      "question": "Are TurboIron guides a substitute for OEM documentation?",
+      "answer": "No. These guides are procurement reference material. Use the applicable OEM documentation and approved engineering instructions for equipment-specific technical decisions."
+    },
+    {
+      "question": "What should I prepare before requesting a quote?",
+      "answer": "Prepare the part number and suffix, manufacturer, equipment model or frame, stage or position, quantity, required condition and destination. Add NSN, CAGE and drawing references where available."
+    },
+    {
+      "question": "Can a guide confirm whether a component is suitable?",
+      "answer": "No. A guide helps organise the information needed for review. Suitability and compatibility must be assessed against the specific equipment and requirement."
+    },
+    {
+      "question": "Can I submit an NSN, CAGE or drawing reference?",
+      "answer": "Yes. Include the NSN, CAGE code or drawing reference together with the OEM part number and manufacturer whenever those details are available."
+    },
+    {
+      "question": "Where can I ask about a specific component?",
+      "answer": "Use Request Quote on a part page or contact the TurboIron sales team with the reference and application details."
+    }
+  ],
+  "static": [
+    {
+      "question": "How do I contact the TurboIron sales team?",
+      "answer": "Email sales@turboiron.com or call +1 713-766-0381 for part and quotation enquiries. For general questions, write to contactus@turboiron.com."
+    },
+    {
+      "question": "Which documents can I request?",
+      "answer": "You may state a requirement for a Certificate of Conformance, release certificate or inspection documentation. The documents applicable to the specific part and enquiry are confirmed in the quotation."
+    },
+    {
+      "question": "How are shipping and delivery arrangements handled?",
+      "answer": "Include the destination and any packing or export-document requirements in your enquiry. Applicable shipping arrangements and commercial details are discussed for the specific order."
+    },
+    {
+      "question": "Can I request support for industrial and turbine equipment?",
+      "answer": "Yes. Send the manufacturer, equipment model, part reference and application context. The team can review the component requirement and the information provided."
+    },
+    {
+      "question": "Does TurboIron offer online checkout?",
+      "answer": "No. TurboIron handles enquiries through a quote-led process. Review the written quotation and confirm the details with the sales team before proceeding."
+    }
+  ],
+  "faqPage": [
+    {
+      "question": "How do I search for an industrial spare part?",
+      "answer": "Enter the complete OEM part number or manufacturer reference in the search field. You can also search by NSN, CAGE code, equipment platform or a descriptive component term."
+    },
+    {
+      "question": "Can I search using an OEM part number?",
+      "answer": "Yes. The full OEM part number is the preferred starting reference. Include the suffix and any relevant drawing revision to help distinguish the required configuration."
+    },
+    {
+      "question": "What is the quickest way to request a quotation?",
+      "answer": "Choose Request Quote on a part listing or product page. Add your name, email, part number, manufacturer and quantity, then open the prepared email draft addressed to TurboIron sales."
+    },
+    {
+      "question": "What information helps the sales team review a requirement?",
+      "answer": "Provide the part number, manufacturer, quantity, equipment model or frame, stage or position, drawing reference and revision. Add condition, destination and documentation requirements where relevant."
+    },
+    {
+      "question": "Can I submit a bulk or multi-OEM enquiry?",
+      "answer": "Yes. Contact the sales team with the bill of materials or component list. Identify each manufacturer, part number and quantity, and include the equipment context for the list."
+    },
+    {
+      "question": "How is product compatibility confirmed?",
+      "answer": "A category or platform association does not establish fitment. Provide the exact model, frame, stage, position and drawing revision so the requirement can be reviewed. Confirmation is provided by quote."
+    },
+    {
+      "question": "Does the website show current availability?",
+      "answer": "No live stock position is promised by a website listing. Availability, condition and lead time are checked for the individual requirement and confirmed in the quotation."
+    },
+    {
+      "question": "Can I share technical drawings or reference documents?",
+      "answer": "Yes. Include the drawing number, revision and relevant reference details with your enquiry. The team can advise which supporting documents are applicable to the requested part."
+    },
+    {
+      "question": "Which manufacturers and equipment are supported?",
+      "answer": "Browse the Brands and Platforms sections to explore manufacturer and equipment references represented on the website. For a specific requirement, include the full part number and application details."
+    },
+    {
+      "question": "How are shipping and delivery coordinated?",
+      "answer": "Include the destination, packing needs and export-document requirements with your enquiry. Applicable arrangements are discussed and confirmed for the specific order."
+    },
+    {
+      "question": "How can I contact TurboIron directly?",
+      "answer": "Email sales@turboiron.com for part and quotation enquiries, contactus@turboiron.com for general questions, or call +1 713-766-0381."
+    },
+    {
+      "question": "Can I enquire about a part that is not on the website?",
+      "answer": "Yes. Send any available part number, NSN, CAGE code, drawing reference, manufacturer or equipment details to the sales team for review."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "label": "Home",
+    "href": "/"
+  },
+  {
+    "label": "Parts & Products",
+    "href": "/parts"
+  },
+  {
+    "label": "Categories",
+    "href": "/categories"
+  },
+  {
+    "label": "Brands",
+    "href": "/brands"
+  },
+  {
+    "label": "About",
+    "href": "/about"
+  },
+  {
+    "label": "Blog",
+    "href": "/blog"
+  },
+  {
+    "label": "Contact",
+    "href": "/contact"
+  }
+]

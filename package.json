@@ -1,0 +1,40 @@
+{
+  "name": "turboiron-catalogue",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "data:build": "node scripts/build-data.mjs",
+    "data:validate": "node scripts/validate-data.mjs",
+    "parts:check": "node scripts/check-part-detail-links.mjs",
+    "faq:check": "node scripts/check-faq-count.mjs",
+    "dev": "node scripts/dev.mjs",
+    "prebuild": "npm run data:build && npm run data:validate && npm run parts:check && npm run faq:check && npm run seo:check && npm run links:check",
+    "build": "next build --turbopack",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "data:migrate": "node scripts/migrate-data.mjs",
+    "data:migrate:write": "node scripts/migrate-data.mjs --write",
+    "seo:check": "node scripts/check-seo.mjs",
+    "seo:audit": "node scripts/seo-audit.mjs",
+    "links:check": "node scripts/check-links.mjs"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "nodemailer": "^7.0.10",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.19.0",
+    "@types/nodemailer": "^7.0.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.1",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  }
+}

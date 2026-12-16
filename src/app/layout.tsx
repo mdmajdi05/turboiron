@@ -1,0 +1,65 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import "./globals.css";
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { BrandLoading } from "@/components/layout/BrandLoading";
+import { QuoteProvider } from "@/components/enquiry/QuoteProvider";
+import { ContactAssistantDock } from "@/components/chat/ContactAssistantDock";
+import { getNavigation, getSiteConfig, getChatQuickActions, getFooterSitemap, getCategories } from "@/lib/data";
+import { JsonLd } from "@/components/seo/JsonLd";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSiteConfig();
+  return {
+    metadataBase: new URL(site.domain),
+    title: { default: "Gas Turbine & Industrial Spare Parts | TurboIron", template: "%s | TurboIron" },
+    description: site.description,
+    applicationName: site.name,
+    openGraph: {
+      type: "website", siteName: site.name, title: "Gas Turbine & Industrial Spare Parts | TurboIron",
+      description: site.description, url: site.domain,
+      images: [{ url: "/images/og-default.png", width: 1200, height: 630, alt: "TurboIron industrial spare-parts sourcing" }],
+    },
+    twitter: { card: "summary_large_image", title: "Gas Turbine & Industrial Spare Parts | TurboIron", description: site.description, images: ["/images/og-default.png"] },
+    icons: {
+      icon: [{ url: "/favicon.ico", sizes: "any" }, { url: "/icon-192.png", type: "image/png", sizes: "192x192" }],
+      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    },
+  };
+}
+
+async function SiteShell({ children }: Readonly<{ children: React.ReactNode }>) {
+  const [navigation, site, quickActions, footerSitemap, footerCategories] = await Promise.all([getNavigation(), getSiteConfig(), getChatQuickActions(), getFooterSitemap(), getCategories()]);
+  const contacts = {
+    phone: site.contact.phone,
+    salesEmail: site.contact.salesEmail,
+    generalEmail: site.contact.generalEmail,
+    whatsappUrl: site.contact.whatsappUrl,
+    address: site.contact.address,
+  };
+  return (
+    <>
+      <JsonLd data={{"@context":"https://schema.org","@type":"Organization","@id":`${site.domain}/#organization`,"name":site.name,"url":site.domain,"description":site.description,"logo":`${site.domain}/images/turboiron-logo.png`,"email":site.contact.generalEmail,"telephone":site.contact.phone,"address":{"@type":"PostalAddress",...site.contact.postalAddress},"contactPoint":[{"@type":"ContactPoint","contactType":"sales","email":site.contact.salesEmail,"telephone":site.contact.phone},{"@type":"ContactPoint","contactType":"general inquiries","email":site.contact.generalEmail}]}} />
+      <JsonLd data={{"@context":"https://schema.org","@type":"WebSite","name":site.name,"url":site.domain,"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":`${site.domain}/parts?q={search_term_string}`} ,"query-input":"required name=search_term_string"}}} />
+      <QuoteProvider salesEmail={site.contact.salesEmail}>
+        <Navbar items={navigation} />
+        <main>{children}</main>
+        <Footer sitemap={footerSitemap} categories={footerCategories} site={site} />
+        <ContactAssistantDock contacts={contacts} quickActions={quickActions} />
+      </QuoteProvider>
+    </>
+  );
+}
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en">
+      <body>
+        <Suspense fallback={<BrandLoading />}>
+          <SiteShell>{children}</SiteShell>
+        </Suspense>
+      </body>
+    </html>
+  );
+}

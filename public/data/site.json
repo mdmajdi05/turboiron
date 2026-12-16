@@ -1,0 +1,20 @@
+{
+  "name": "TurboIron",
+  "domain": "https://turboiron.com",
+  "description": "TurboIron helps industrial buyers and maintenance teams source gas turbine and industrial spare parts through clear, part-number-led quotations.",
+  "language": "en",
+  "contact": {
+    "salesEmail": "sales@turboiron.com",
+    "generalEmail": "contactus@turboiron.com",
+    "phone": "+1 713-766-0381",
+    "whatsappUrl": "https://wa.me/17137660381",
+    "address": "12436 FM 1960 Rd W Unit #1480, Houston, TX 77065, USA",
+    "postalAddress": {
+      "streetAddress": "12436 FM 1960 Rd W Unit #1480",
+      "addressLocality": "Houston",
+      "addressRegion": "TX",
+      "postalCode": "77065",
+      "addressCountry": "US"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#001036"/>
+  <path d="M0 495H1200" stroke="#425979" stroke-width="1"/>
+  <g fill="none" stroke="#a8b8cb" opacity=".22"><circle cx="875" cy="315" r="235"/><circle cx="875" cy="315" r="170"/><circle cx="875" cy="315" r="105"/><path d="M560 315h630M875 45v540" stroke-dasharray="6 9"/></g>
+  <g fill="#ffffff" font-family="Arial, sans-serif"><text x="92" y="235" font-size="27" letter-spacing="6">INDUSTRIAL SPARE PARTS</text><text x="88" y="345" font-size="86" font-weight="700">TurboIron</text><text x="92" y="407" font-size="27" fill="#cbd6e4">Search by OEM number. Request a quote.</text></g>
+  <path d="M875 118c-108 0-197 88-197 197s89 197 197 197 197-88 197-197-89-197-197-197Zm0 70c70 0 127 57 127 127s-57 127-127 127-127-57-127-127 57-127 127-127Z" fill="none" stroke="#1e528f" stroke-width="16"/>
+  <path d="M875 210v-38m0 286v-38m105-105h38m-286 0h38m179-74 27-27m-202 202 27-27m0-148-27-27m202 202-27-27" stroke="#1e528f" stroke-width="12" stroke-linecap="round"/>
+  <text x="92" y="555" fill="#cbd6e4" font-family="monospace" font-size="18" letter-spacing="3">TURBOIRON.COM</text>
+</svg>

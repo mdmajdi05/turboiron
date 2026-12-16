@@ -1,0 +1,64 @@
+{
+  "company": [
+    {
+      "label": "About",
+      "href": "/about"
+    },
+    {
+      "label": "Blog",
+      "href": "/blog"
+    },
+    {
+      "label": "Contact",
+      "href": "/contact"
+    },
+    {
+      "label": "FAQs",
+      "href": "/faq"
+    }
+  ],
+  "catalogue": [
+    {
+      "label": "Parts & Products",
+      "href": "/parts"
+    },
+    {
+      "label": "Categories",
+      "href": "/categories"
+    },
+    {
+      "label": "Brands",
+      "href": "/brands"
+    },
+    {
+      "label": "Platforms",
+      "href": "/platforms"
+    }
+  ],
+  "support": [
+    {
+      "label": "Request Quote",
+      "href": "/contact"
+    },
+    {
+      "label": "Get In Touch",
+      "href": "/contact"
+    },
+    {
+      "label": "FAQs",
+      "href": "/faq"
+    }
+  ],
+  "categoriesLimit": 6,
+  "brandsLimit": 6,
+  "indexablePages": [
+    {
+      "label": "Services",
+      "href": "/services"
+    },
+    {
+      "label": "Part directory",
+      "href": "/directory"
+    }
+  ]
+}
