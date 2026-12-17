@@ -83,12 +83,15 @@ for (const bot of ["GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot", "Goo
   if (!robots.includes(bot)) errors.push(`robots.ts is missing ${bot}`);
 }
 const sitemap = await readSource("src/app/sitemap.ts");
+const sitemapHelper = await readSource("src/lib/sitemap.ts");
 const sitemapIndex = await readSource("src/app/sitemap-index.xml/route.ts");
-const pageSizeMatch = sitemap.match(/PAGE_SIZE\s*=\s*(\d+)/);
-if (!pageSizeMatch || Number(pageSizeMatch[1]) > 50000) errors.push("Sitemap segment size should remain below Google's 50,000 URL limit");
+const chunkSizeMatch = sitemapHelper.match(/SITEMAP_CHUNK\s*=\s*(\d[\d_]*)/);
+const chunkSize = chunkSizeMatch ? Number(chunkSizeMatch[1].replace(/_/g, "")) : 0;
+if (chunkSize !== 10000) errors.push("Sitemap product chunks must contain 10,000 URLs");
+if (chunkSize > 50000) errors.push("Sitemap segment size should remain below Google's 50,000 URL limit");
 if (!sitemapIndex.includes("generateSitemaps")) errors.push("Sitemap index route must reference the dynamic sitemap segments");
-if (!sitemap.includes("seoIndexable") || !sitemap.includes("partCount >= 3") || !sitemap.includes("count >= 3")) errors.push("Sitemap must exclude thin product, brand and platform pages");
-if (sitemap.includes("lastModified:item.updatedAt") || sitemap.includes("lastModified: item.updatedAt")) errors.push("Sitemap must not use unverified catalogue import timestamps as lastmod");
+if (!sitemap.includes("routesForChunk") || !sitemapHelper.includes("seoIndexable") || !sitemapHelper.includes("partCount >= 3") || !sitemapHelper.includes("count >= 3")) errors.push("Sitemap must exclude thin product, brand and platform pages");
+if (sitemapHelper.includes("lastModified:item.updatedAt") || sitemapHelper.includes("lastModified: item.updatedAt")) errors.push("Sitemap must not use unverified catalogue import timestamps as lastmod");
 
 const schemaFiles = {
   Organization: "src/app/layout.tsx", WebSite: "src/app/layout.tsx", BreadcrumbList: "src/components/seo/Breadcrumbs.tsx",

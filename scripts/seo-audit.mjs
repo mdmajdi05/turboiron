@@ -71,16 +71,27 @@ for (const filename of (await fs.readdir(shardDirectory)).filter((name) => name.
 }
 const guidesWithDates = guides.filter((item) => item.publishedAt && !Number.isNaN(Date.parse(item.publishedAt))).length;
 const sitemapSource = await source("src/app/sitemap.ts");
+const sitemapHelper = await source("src/lib/sitemap.ts");
+const sitemapIndexSource = await source("src/app/sitemap-index.xml/route.ts");
+const sitemapSegmentsSource = await source("src/app/sitemaps/[id]/route.ts");
 const robotsSource = await source("src/app/robots.ts");
 const llmsSource = await source("src/lib/data.ts");
+const sitemapChunkMatch = sitemapHelper.match(/SITEMAP_CHUNK\s*=\s*(\d[\d_]*)/);
+const sitemapChunkSize = sitemapChunkMatch ? Number(sitemapChunkMatch[1].replace(/_/g, "")) : 0;
+const sitemapChunkCount = sitemapChunkSize > 0 ? Math.max(1, Math.ceil(indexableParts.length / sitemapChunkSize)) : 0;
+const sitemapCachePolicy = "s-maxage=3600, stale-while-revalidate=86400";
 const checks = [
   ["route metadata exports", routeErrors.length === 0],
   ["unique dynamic title templates", duplicateTitles.length === 0],
-  ["sitemap excludes thin part/brand/platform pages", sitemapSource.includes("seoIndexable") && sitemapSource.includes("partCount >= 3") && sitemapSource.includes("count >= 3")],
+  ["shared sitemap helper excludes thin part/brand/platform pages", sitemapHelper.includes("seoIndexable") && sitemapHelper.includes("partCount >= 3") && sitemapHelper.includes("count >= 3")],
+  ["product sitemap chunks are 10,000 URLs and at most 50,000", sitemapChunkSize === 10000 && sitemapChunkSize <= 50000],
+  ["Next.js sitemap route uses shared chunk generation", sitemapSource.includes("routesForChunk") && sitemapSource.includes("generateSitemaps")],
+  ["sitemap index and segments use the same cache policy", sitemapIndexSource.includes(sitemapCachePolicy) && sitemapSegmentsSource.includes(sitemapCachePolicy)],
+  ["robots.txt advertises the XML sitemap index", robotsSource.includes('sitemap: `${domain}/sitemap-index.xml`')],
   ["robots blocks API routes and raw catalogue JSON", robotsSource.includes("/api/") && robotsSource.includes("/data/")],
   ["llms overview has verified contact and curated public links", ["salesEmail", "generalEmail", "whatsappUrl", "indexableBrands.map", "indexablePlatforms.map"].every((term) => llmsSource.includes(term))],
   ["llms overview includes the public FAQ answers", llmsSource.includes('getFAQs("faqPage")') && Array.isArray(faqs.faqPage) && faqs.faqPage.length >= 10],
-  ["sitemap size below single-file 50k limit or correctly segmented", sitemapUrlCount <= 50000 || sitemapSource.includes("PAGE_SIZE")],
+  ["product chunks cover all indexable parts", /indexableParts\s*\.slice\(start,\s*start\s*\+\s*SITEMAP_CHUNK\)/.test(sitemapHelper) && sitemapChunkCount === Math.max(1, Math.ceil(indexableParts.length / 10000))],
 ];
 
 console.log("TURBOIRON SEO AUDIT (LOCAL SOURCE + DATA REVIEW)");
@@ -94,6 +105,7 @@ console.log(`Platforms: ${platforms.length} total; ${indexablePlatforms.length} 
 console.log(`Guides: ${guides.length} total; ${guidesWithDates} have verified publication dates`);
 console.log(`FAQ answers included in llms.txt: ${faqs.faqPage.length}`);
 console.log(`Estimated canonical sitemap URLs: ${sitemapUrlCount.toLocaleString("en-US")}`);
+console.log(`Product sitemap chunks: ${sitemapChunkCount.toLocaleString("en-US")} × ${sitemapChunkSize.toLocaleString("en-US")} URLs max`);
 console.log(`Part description lengths: <40 chars ${descriptionLengthBins.under40.toLocaleString("en-US")}; 40–79 chars ${descriptionLengthBins.between40And79.toLocaleString("en-US")}; >=80 chars ${descriptionLengthBins.atLeast80.toLocaleString("en-US")}`);
 console.log("\nChecks:");
 for (const [label, passed] of checks) console.log(`${passed ? "PASS" : "FAIL"} ${label}`);

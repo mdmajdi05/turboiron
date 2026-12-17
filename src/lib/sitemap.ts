@@ -10,8 +10,8 @@ import {
   getSiteConfig,
 } from "@/lib/data";
 
-/** XML sitemap protocol limit is 50,000 URLs / 50 MB per file. Default 600 per chunk so index has >= 6 segments; override with SITEMAP_CHUNK. */
-export const SITEMAP_CHUNK = Math.min(Math.max(Number(process.env.SITEMAP_CHUNK) || 600, 1), 50000);
+/** Keep product sitemap chunks at 10,000 URLs, below the 50,000-URL protocol limit. */
+export const SITEMAP_CHUNK = 10_000;
 
 export type SitemapEntry = { loc: string; lastmod?: string };
 
