@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import {
   getBrands,
   getCategories,
@@ -10,40 +12,20 @@ import {
   getSiteConfig,
 } from "@/lib/data";
 import { generateSitemaps, pageEntries, SITEMAP_CHUNK } from "@/lib/sitemap";
+import type { SearchPart } from "@/types";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "SEO Details (Internal)",
-  description: "Internal SEO, AEO, GEO, LLMO, and sitemap architecture dashboard for the TurboIron SEO team.",
+  description: "Internal SEO, AEO, sitemap and indexing overview for the TurboIron team.",
   robots: {
     index: false,
     follow: false,
     nocache: true,
+    nosnippet: true,
   },
 };
-
-const METADATA_ROUTE_TEMPLATES = [
-  "/",
-  "/parts",
-  "/parts/[slug]",
-  "/products",
-  "/products/[slug]",
-  "/categories",
-  "/categories/[slug]",
-  "/brands",
-  "/brands/[slug]",
-  "/platforms",
-  "/platforms/[slug]",
-  "/blog",
-  "/blog/[slug]",
-  "/about",
-  "/faq",
-  "/contact",
-  "/directory",
-  "/services",
-  "/sitemap",
-];
 
 const AI_CRAWLERS = [
   "GPTBot",
@@ -52,194 +34,85 @@ const AI_CRAWLERS = [
   "ClaudeBot",
   "PerplexityBot",
   "Google-Extended",
+  "CCBot",
+  "anthropic-ai",
+  "Applebot-Extended",
 ];
 
-type PageMetaSpec = {
-  route: string;
-  title: string;
-  description: string;
-  canonical: string;
-  robots: string;
-  ogType: string;
-  schemas: string;
+const META_CATALOG = [
+  { route: "/", title: "Gas Turbine & Industrial Spare Parts Sourcing", description: "Find gas turbine and industrial spare parts by OEM part number, manufacturer or equipment reference. Send your requirement to TurboIron for a quotation.", canonical: "/", robots: "index, follow", og: "website", schema: "WebPage, HowTo; global Organization, WebSite" },
+  { route: "/parts", title: "Gas Turbine & Industrial Spare Parts", description: "Search industrial spare parts by OEM part number, manufacturer, NSN, CAGE code or equipment platform and request a quotation.", canonical: "/parts (query params excluded)", robots: "index, follow; noindex when any query parameter is present", og: "website", schema: "WebPage, CollectionPage; global Organization, WebSite" },
+  { route: "/parts/[slug]", title: "{partNumber} {brandName} Spare Part (trimmed to 48 chars)", description: "{part.title}. Request a quotation for {partNumber} by {brandName} from TurboIron.", canonical: "/parts/{part.slug}", robots: "index, follow when seoIndexable; otherwise noindex, follow", og: "website", schema: "Product; global Organization, WebSite" },
+  { route: "/brands", title: "OEM Brands and Industrial Spare Parts Manufacturers", description: "Browse TurboIron manufacturer references by equipment group. Find related gas turbine and industrial component references and request a quotation.", canonical: "/brands", robots: "index, follow", og: "website", schema: "CollectionPage; global Organization, WebSite" },
+  { route: "/brands/[slug]", title: "{brand.name} Industrial Spare Parts (trimmed to 48 chars)", description: "Explore {brand.name} component references for gas turbine and industrial equipment. Request a quotation with the full part number and application details.", canonical: "/brands/{brand.slug}", robots: "noindex when filtered or brand.count < 3; otherwise index, follow", og: "website", schema: "CollectionPage; global Organization, WebSite" },
+  { route: "/categories", title: "Industrial Spare Parts Categories", description: "Explore gas turbine and industrial component categories, from turbine assemblies and controls to valves, pumps and instrumentation.", canonical: "/categories", robots: "index, follow", og: "website", schema: "CollectionPage; global Organization, WebSite" },
+  { route: "/categories/[slug]", title: "{category.name} Industrial Spare Parts (trimmed to 48 chars)", description: "{category.description} Browse related component references and request a quote for your equipment requirement.", canonical: "/categories/{category.slug}", robots: "noindex when filtered; otherwise index, follow", og: "website", schema: "CollectionPage; global Organization, WebSite" },
+  { route: "/platforms", title: "Gas Turbine Equipment Platforms", description: "Explore turbine equipment platforms and related industrial component references.", canonical: "/platforms", robots: "index, follow", og: "website", schema: "CollectionPage; global Organization, WebSite" },
+  { route: "/platforms/[slug]", title: "{platform.name} Spare Parts (trimmed to 48 chars)", description: "{platform.description} Explore associated references and request a quotation with the exact equipment details.", canonical: "/platforms/{platform.slug}", robots: "noindex when filtered or platform.partCount < 3; otherwise index, follow", og: "website", schema: "CollectionPage; global Organization, WebSite" },
+  { route: "/blog", title: "Industrial Procurement & Turbine Spare Parts Guides", description: "Practical reference guides for gas turbine components, part identification, industrial spare-parts RFQs and maintenance procurement.", canonical: "/blog", robots: "index, follow", og: "website", schema: "CollectionPage; global Organization, WebSite" },
+  { route: "/blog/[slug]", title: "{guide.title} (trimmed to 48 chars)", description: "{guide.excerpt} (trimmed to 160 chars)", canonical: "/blog/{slug}", robots: "index, follow", og: "article", schema: "BlogPosting; optional HowTo; global Organization, WebSite" },
+  { route: "/about", title: "About TurboIron | Industrial Parts Sourcing", description: "Learn about TurboIron’s quote-led sourcing support for gas turbine and industrial spare parts, OEM references and multi-manufacturer requirements.", canonical: "/about", robots: "index, follow", og: "website", schema: "AboutPage; global Organization, WebSite" },
+  { route: "/services", title: "Industrial Spare Parts Sourcing Support", description: "Explore TurboIron sourcing support for industrial spare parts, technical references, documentation requests and delivery coordination.", canonical: "/services", robots: "index, follow", og: "website", schema: "WebPage; global Organization, WebSite" },
+  { route: "/faq", title: "Industrial Spare Parts FAQs", description: "Answers for industrial buyers about part identification, OEM references, quotations, documentation, compatibility and delivery coordination.", canonical: "/faq", robots: "index, follow", og: "website", schema: "WebPage; global Organization, WebSite" },
+  { route: "/contact", title: "Contact TurboIron", description: "Contact TurboIron sales about gas turbine and industrial spare parts, part references and sourcing requirements.", canonical: "/contact", robots: "index, follow", og: "website", schema: "ContactPage; global Organization, WebSite" },
+  { route: "/directory", title: "Industrial Parts Directory", description: "Explore industrial spare parts by component category, manufacturer and gas turbine equipment platform.", canonical: "/directory", robots: "index, follow", og: "website", schema: "CollectionPage; global Organization, WebSite" },
+  { route: "/sitemap", title: "HTML Sitemap", description: "Complete HTML sitemap of TurboIron pages, component categories, OEM manufacturers, turbine platforms, and technical procurement guides.", canonical: "/sitemap", robots: "index, follow", og: "website", schema: "BreadcrumbList; global Organization, WebSite" },
+  { route: "/products", title: "No page metadata (legacy redirect)", description: "Not applicable; redirects to /parts.", canonical: "/parts", robots: "Redirect; no destination indexing controls here", og: "—", schema: "—" },
+  { route: "/products/[slug]", title: "No page metadata (legacy redirect)", description: "Not applicable; redirects to /parts/{slug}.", canonical: "/parts/{slug}", robots: "Redirect; no destination indexing controls here", og: "—", schema: "—" },
+] as const;
+
+type DescriptionStats = {
+  underForty: number;
+  fortyToSeventyNine: number;
+  eightyPlus: number;
 };
 
-const PAGE_META_CATALOG: PageMetaSpec[] = [
-  {
-    route: "/",
-    title: "Gas Turbine & Industrial Spare Parts Sourcing | TurboIron",
-    description: "Find gas turbine and industrial spare parts by OEM part number, manufacturer or equipment reference. Send your requirement to TurboIron for a quotation.",
-    canonical: "/",
-    robots: "index, follow (max-image-preview: large)",
-    ogType: "website",
-    schemas: "Organization, WebSite, WebPage (Speakable), HowTo",
-  },
-  {
-    route: "/parts",
-    title: "Gas Turbine & Industrial Spare Parts | TurboIron",
-    description: "Search industrial spare parts by OEM part number, manufacturer, NSN, CAGE code or equipment platform and request a quotation.",
-    canonical: "/parts",
-    robots: "index, follow (noindex when filtered via query params)",
-    ogType: "website",
-    schemas: "CollectionPage, BreadcrumbList, FAQPage",
-  },
-  {
-    route: "/parts/[slug]",
-    title: "${part.partNumber} ${part.brandName} Spare Part | TurboIron",
-    description: "${part.title}. Request a quotation for ${part.partNumber} by ${part.brandName} from TurboIron.",
-    canonical: "/parts/${part.slug}",
-    robots: "index, follow if part.seoIndexable === true; else noindex, follow",
-    ogType: "website",
-    schemas: "Product, BreadcrumbList, FAQPage",
-  },
-  {
-    route: "/brands",
-    title: "OEM Brands and Industrial Spare Parts Manufacturers | TurboIron",
-    description: "Browse TurboIron manufacturer references by equipment group. Find related gas turbine and industrial component references and request a quotation.",
-    canonical: "/brands",
-    robots: "index, follow",
-    ogType: "website",
-    schemas: "CollectionPage, BreadcrumbList, FAQPage",
-  },
-  {
-    route: "/brands/[slug]",
-    title: "${brand.name} Industrial Spare Parts | TurboIron",
-    description: "Explore ${brand.name} component references for gas turbine and industrial equipment. Request a quotation with the full part number and application details.",
-    canonical: "/brands/${brand.slug}",
-    robots: "index, follow if brand.count >= 3 & unfiltered; else noindex, follow",
-    ogType: "website",
-    schemas: "CollectionPage, BreadcrumbList, FAQPage",
-  },
-  {
-    route: "/categories",
-    title: "Industrial Spare Parts Categories | TurboIron",
-    description: "Explore gas turbine and industrial component categories, from turbine assemblies and controls to valves, pumps and instrumentation.",
-    canonical: "/categories",
-    robots: "index, follow",
-    ogType: "website",
-    schemas: "CollectionPage, BreadcrumbList, FAQPage",
-  },
-  {
-    route: "/categories/[slug]",
-    title: "${category.name} Industrial Spare Parts | TurboIron",
-    description: "${category.description} Browse related component references and request a quote for your equipment requirement.",
-    canonical: "/categories/${category.slug}",
-    robots: "index, follow (noindex when filtered)",
-    ogType: "website",
-    schemas: "CollectionPage, BreadcrumbList, FAQPage",
-  },
-  {
-    route: "/platforms",
-    title: "Gas Turbine Equipment Platforms | TurboIron",
-    description: "Explore turbine equipment platforms and related industrial component references.",
-    canonical: "/platforms",
-    robots: "index, follow",
-    ogType: "website",
-    schemas: "CollectionPage, BreadcrumbList, FAQPage",
-  },
-  {
-    route: "/platforms/[slug]",
-    title: "${platform.name} Spare Parts | TurboIron",
-    description: "${platform.description} Explore associated references and request a quotation with the exact equipment details.",
-    canonical: "/platforms/${platform.slug}",
-    robots: "index, follow if platform.partCount >= 3 & unfiltered; else noindex, follow",
-    ogType: "website",
-    schemas: "CollectionPage, BreadcrumbList, FAQPage",
-  },
-  {
-    route: "/blog",
-    title: "Industrial Procurement & Turbine Spare Parts Guides | TurboIron",
-    description: "Practical reference guides for gas turbine components, part identification, industrial spare-parts RFQs and maintenance procurement.",
-    canonical: "/blog",
-    robots: "index, follow",
-    ogType: "website",
-    schemas: "CollectionPage, BreadcrumbList, FAQPage",
-  },
-  {
-    route: "/blog/[slug]",
-    title: "${guide.title} | TurboIron",
-    description: "${guide.excerpt}",
-    canonical: "/blog/${slug}",
-    robots: "index, follow",
-    ogType: "article",
-    schemas: "Article, BreadcrumbList",
-  },
-  {
-    route: "/about",
-    title: "About TurboIron | Industrial Parts Sourcing | TurboIron",
-    description: "Learn about TurboIron’s quote-led sourcing support for gas turbine and industrial spare parts, OEM references and multi-manufacturer requirements.",
-    canonical: "/about",
-    robots: "index, follow",
-    ogType: "website",
-    schemas: "AboutPage, BreadcrumbList, FAQPage",
-  },
-  {
-    route: "/services",
-    title: "Industrial Spare Parts Sourcing Support | TurboIron",
-    description: "Explore TurboIron sourcing support for industrial spare parts, technical references, documentation requests and delivery coordination.",
-    canonical: "/services",
-    robots: "index, follow",
-    ogType: "website",
-    schemas: "WebPage, BreadcrumbList, FAQPage",
-  },
-  {
-    route: "/faq",
-    title: "Industrial Spare Parts FAQs | TurboIron",
-    description: "Answers for industrial buyers about part identification, OEM references, quotations, documentation, compatibility and delivery coordination.",
-    canonical: "/faq",
-    robots: "index, follow",
-    ogType: "website",
-    schemas: "FAQPage, BreadcrumbList",
-  },
-  {
-    route: "/contact",
-    title: "Contact TurboIron | TurboIron",
-    description: "Contact TurboIron sales about gas turbine and industrial spare parts, part references and sourcing requirements.",
-    canonical: "/contact",
-    robots: "index, follow",
-    ogType: "website",
-    schemas: "ContactPage, BreadcrumbList",
-  },
-  {
-    route: "/directory",
-    title: "Industrial Parts Directory | TurboIron",
-    description: "Explore industrial spare parts by component category, manufacturer and gas turbine equipment platform.",
-    canonical: "/directory",
-    robots: "index, follow",
-    ogType: "website",
-    schemas: "CollectionPage, BreadcrumbList, FAQPage",
-  },
-  {
-    route: "/sitemap",
-    title: "HTML Sitemap | TurboIron",
-    description: "Complete HTML sitemap of TurboIron pages, component categories, OEM manufacturers, turbine platforms, and technical procurement guides.",
-    canonical: "/sitemap",
-    robots: "index, follow",
-    ogType: "website",
-    schemas: "WebPage, BreadcrumbList",
-  },
-  {
-    route: "/products & /products/[slug]",
-    title: "Legacy Alias Redirects",
-    description: "Redirects legacy /products URLs to canonical /parts and /parts/[slug].",
-    canonical: "/parts / /parts/[slug]",
-    robots: "Redirect (307/308 to /parts)",
-    ogType: "—",
-    schemas: "—",
-  },
-  {
-    route: "/seo-details",
-    title: "SEO Details (Internal) | TurboIron",
-    description: "Internal SEO, AEO, GEO, LLMO, and sitemap architecture dashboard for the TurboIron SEO team.",
-    canonical: "None",
-    robots: "noindex, nofollow, nocache (Basic Auth)",
-    ogType: "—",
-    schemas: "—",
-  },
-];
+async function getDescriptionStats(index: SearchPart[]): Promise<DescriptionStats> {
+  const shardIds = [...new Set(index.map((part) => part.shard))];
+  const stats: DescriptionStats = { underForty: 0, fortyToSeventyNine: 0, eightyPlus: 0 };
+  const dataDirectory = path.join(process.cwd(), "public", "data", "parts");
+
+  for (let offset = 0; offset < shardIds.length; offset += 8) {
+    const shards = await Promise.all(
+      shardIds.slice(offset, offset + 8).map(async (shardId) => {
+        const filename = `part-${String(shardId).padStart(3, "0")}.json`;
+        return JSON.parse(await readFile(path.join(dataDirectory, filename), "utf8")) as { description?: string }[];
+      }),
+    );
+
+    for (const shard of shards) {
+      for (const part of shard) {
+        const length = (part.description ?? "").trim().length;
+        if (length < 40) stats.underForty += 1;
+        else if (length < 80) stats.fortyToSeventyNine += 1;
+        else stats.eightyPlus += 1;
+      }
+    }
+  }
+  return stats;
+}
+
+function Table({ children, minWidth = "720px" }: { children: React.ReactNode; minWidth?: string }) {
+  return (
+    <div className="seo-table-wrap">
+      <table style={{ minWidth }}>
+        {children}
+      </table>
+    </div>
+  );
+}
+
+function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="seo-panel">
+      <h2>{title}</h2>
+      {children}
+    </section>
+  );
+}
 
 export default async function SeoDetailsPage() {
-  const [index, brands, categories, platforms, guides, faqPageItems, homeFaqs, site, sitemapChunks, chunkZeroEntries] =
+  const [index, brands, categories, platforms, guides, faqItems, homeFaqs, site, sitemapChunks, chunkZeroEntries] =
     await Promise.all([
       getSearchIndex(),
       getBrands(),
@@ -252,465 +125,217 @@ export default async function SeoDetailsPage() {
       generateSitemaps(),
       pageEntries(),
     ]);
+  const descriptionStats = await getDescriptionStats(index);
 
   const indexableParts = index.filter((item) => item.seoIndexable);
   const noindexParts = index.length - indexableParts.length;
-  const indexablePct = index.length > 0 ? ((indexableParts.length / index.length) * 100).toFixed(1) : "0.0";
-
   const indexableBrands = brands.filter((item) => item.count >= 3);
-  const noindexBrands = brands.length - indexableBrands.length;
-
   const indexablePlatforms = platforms.filter((item) => item.partCount >= 3);
-  const noindexPlatforms = platforms.length - indexablePlatforms.length;
-
-  const guidesWithDates = guides.filter((g) => g.publishedAt && !Number.isNaN(Date.parse(g.publishedAt)));
+  const guidesWithDates = guides.filter((guide) => guide.publishedAt && !Number.isNaN(Date.parse(guide.publishedAt))).length;
   const totalCanonicalUrls = chunkZeroEntries.length + indexableParts.length;
-
+  const authConfigured = Boolean(process.env.SEO_USER && process.env.SEO_PASSWORD);
   const chunkRows = sitemapChunks.map(({ id }) => {
     if (id === 0) {
-      return {
-        id,
-        url: `/sitemaps/0.xml`,
-        scope: "Static pages, brands, categories, platforms & guides",
-        count: chunkZeroEntries.length,
-      };
+      return { id, url: "/sitemaps/0.xml", scope: "Static pages, brands, categories, platforms and guides", count: chunkZeroEntries.length };
     }
     const start = (id - 1) * SITEMAP_CHUNK;
     const count = Math.max(0, Math.min(SITEMAP_CHUNK, indexableParts.length - start));
     return {
       id,
       url: `/sitemaps/${id}.xml`,
-      scope: `Indexable parts (${(start + 1).toLocaleString("en-US")}–${(start + count).toLocaleString("en-US")})`,
+      scope: `Indexable parts ${(start + 1).toLocaleString("en-US")}-${(start + count).toLocaleString("en-US")}`,
       count,
     };
   });
+  const schemas = [...new Set(META_CATALOG.flatMap((row) => row.schema.split("; ").flatMap((value) => value.split(", "))))].filter((schema) => schema !== "—");
 
   return (
-    <div style={{ background: "#0b131e", color: "#e6edf5", minHeight: "100vh", paddingBlock: "3rem 4.5rem" }}>
-      <div className="container" style={{ maxWidth: "1200px" }}>
-        {/* Header */}
-        <header
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "space-between",
-            alignItems: "flex-end",
-            gap: "1.25rem",
-            paddingBottom: "1.75rem",
-            marginBottom: "2rem",
-            borderBottom: "1px solid rgba(169, 196, 227, 0.16)",
-          }}
-        >
+    <main className="seo-report">
+      <style>{`
+        .seo-report{min-height:100vh;box-sizing:border-box;padding:32px 18px 56px;background:#0b131e;color:#e6edf5;font:14px/1.55 system-ui,sans-serif}
+        .seo-report__inner{max-width:1440px;margin:0 auto}
+        .seo-report h1,.seo-report h2,.seo-report h3,.seo-report h4{line-height:1.25}
+        .seo-report h1{font-size:clamp(2rem,4vw,3rem);margin:.35rem 0}
+        .seo-report h2{font-size:1.25rem;margin:0 0 14px}
+        .seo-report h3{font-size:1rem;margin:16px 0 8px}
+        .seo-report p{color:#b6c4d4}
+        .seo-report a{color:#7dd3fc}
+        .seo-eyebrow{color:#7dd3fc;font-size:.75rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+        .seo-header{display:flex;justify-content:space-between;align-items:flex-start;gap:22px;margin-bottom:20px}
+        .seo-header__links{display:flex;gap:12px;flex-wrap:wrap;padding-top:10px}
+        .seo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:18px 0}
+        .seo-card,.seo-panel{border:1px solid #26384d;border-radius:12px;background:#111d2b;padding:16px}
+        .seo-card strong{display:block;color:#86efac;font-size:1.75rem}
+        .seo-card span{display:block;font-weight:750;margin:3px 0}
+        .seo-card small,.seo-muted{color:#9fb0c3}
+        .seo-panel{margin:14px 0}
+        .seo-table-wrap{overflow-x:auto}
+        .seo-report table{width:100%;border-collapse:collapse}
+        .seo-report th,.seo-report td{padding:9px 10px;border-bottom:1px solid #26384d;text-align:left;vertical-align:top}
+        .seo-report th{color:#c8d6e5;background:#162436;position:sticky;top:0}
+        .seo-report code,.seo-code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em;color:#d4e5fb;overflow-wrap:anywhere}
+        .seo-pill{display:inline-block;border:1px solid #35516d;border-radius:999px;padding:3px 8px;margin:2px;color:#c5d6e8}
+        .seo-callout{border-left:3px solid #fbbf24;background:#1a2532;padding:10px 12px;color:#e7d8b2}
+        .seo-two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+        .seo-report ul{padding-left:20px}.seo-report li{margin:5px 0}
+        .seo-report dl{display:grid;grid-template-columns:minmax(140px,190px) 1fr;gap:8px;margin:0}
+        .seo-report dd{margin:0;overflow-wrap:anywhere;color:#b6c4d4}
+        @media(max-width:720px){.seo-header{display:block}.seo-header__links{padding-bottom:10px}.seo-report{padding:22px 12px 40px}.seo-report dl{grid-template-columns:1fr;gap:2px}.seo-report dd{margin-bottom:8px}}
+      `}</style>
+
+      <div className="seo-report__inner">
+        <header className="seo-header">
           <div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.75rem" }}>
-              <span
-                style={{
-                  fontSize: "0.72rem",
-                  fontWeight: 700,
-                  letterSpacing: "0.08em",
-                  textTransform: "uppercase",
-                  padding: "0.25rem 0.65rem",
-                  borderRadius: "999px",
-                  background: "rgba(115, 153, 197, 0.18)",
-                  border: "1px solid rgba(115, 153, 197, 0.4)",
-                  color: "#a9c4e3",
-                }}
-              >
-                Internal SEO Console
-              </span>
-              <span
-                style={{
-                  fontSize: "0.72rem",
-                  fontWeight: 700,
-                  letterSpacing: "0.08em",
-                  textTransform: "uppercase",
-                  padding: "0.25rem 0.65rem",
-                  borderRadius: "999px",
-                  background: "rgba(239, 68, 68, 0.14)",
-                  border: "1px solid rgba(239, 68, 68, 0.35)",
-                  color: "#fca5a5",
-                }}
-              >
-                noindex · Basic Auth
-              </span>
-            </div>
-            <h1 style={{ margin: 0, fontSize: "clamp(1.75rem, 3vw, 2.35rem)", color: "#ffffff" }}>
-              TurboIron SEO, AEO, GEO &amp; Sitemap Architecture
-            </h1>
-            <p style={{ margin: "0.5rem 0 0", color: "#9cb8d8", maxWidth: "70ch", lineHeight: 1.55 }}>
-              Live diagnostic view for <strong style={{ color: "#ffffff" }}>{site.domain}</strong> — indexation gates,
-              sitemap chunking, metadata rules, JSON-LD schemas, and AI crawler policies.
-            </p>
+            <span className="seo-eyebrow">Internal SEO control center</span>
+            <h1>SEO Details</h1>
+            <p>Current indexation, sitemap, metadata, crawler policy and structured-data facts for {site.name}.</p>
+            <p>Generated {new Date().toISOString()}</p>
           </div>
-          <div
-            style={{
-              padding: "0.85rem 1.15rem",
-              borderRadius: "0.75rem",
-              background: "rgba(20, 34, 49, 0.9)",
-              border: "1px solid rgba(169, 196, 227, 0.2)",
-              textAlign: "right",
-            }}
-          >
-            <div style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "#9cb8d8" }}>
-              Canonical Sitemap URLs
-            </div>
-            <div style={{ fontSize: "1.6rem", fontWeight: 800, color: "#ffffff", lineHeight: 1.2 }}>
-              {totalCanonicalUrls.toLocaleString("en-US")}
-            </div>
-          </div>
+          <nav className="seo-header__links" aria-label="SEO discovery endpoints">
+            <Link href="/sitemap-index.xml">XML sitemap index</Link>
+            <Link href="/robots.txt">robots.txt</Link>
+            <Link href="/llms.txt">llms.txt</Link>
+            <Link href="/sitemap">HTML sitemap</Link>
+          </nav>
         </header>
 
-        {/* KPI Grid */}
-        <section
-          aria-label="Indexation summary"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(185px, 1fr))",
-            gap: "1rem",
-            marginBottom: "2.25rem",
-          }}
-        >
+        <div className="seo-grid">
           {[
-            {
-              label: "Indexable Parts",
-              value: indexableParts.length.toLocaleString("en-US"),
-              sub: `${indexablePct}% of ${index.length.toLocaleString("en-US")} total`,
-              accent: "#4ade80",
-            },
-            {
-              label: "Noindex Parts",
-              value: noindexParts.toLocaleString("en-US"),
-              sub: "Searchable, excluded from sitemap",
-              accent: "#fbbf24",
-            },
-            {
-              label: "Indexable Brands",
-              value: `${indexableBrands.length} / ${brands.length}`,
-              sub: `${noindexBrands} noindex (< 3 parts)`,
-              accent: "#60a5fa",
-            },
-            {
-              label: "Indexable Platforms",
-              value: `${indexablePlatforms.length} / ${platforms.length}`,
-              sub: `${noindexPlatforms} noindex (< 3 parts)`,
-              accent: "#60a5fa",
-            },
-            {
-              label: "Categories",
-              value: String(categories.length),
-              sub: "100% indexable",
-              accent: "#4ade80",
-            },
-            {
-              label: "Sitemap Chunks",
-              value: String(sitemapChunks.length),
-              sub: `${SITEMAP_CHUNK.toLocaleString("en-US")} URLs / chunk`,
-              accent: "#a78bfa",
-            },
-          ].map((kpi) => (
-            <div
-              key={kpi.label}
-              style={{
-                padding: "1.1rem 1.2rem",
-                borderRadius: "0.85rem",
-                background: "linear-gradient(145deg, rgba(28, 46, 66, 0.85), rgba(16, 27, 40, 0.95))",
-                border: "1px solid rgba(169, 196, 227, 0.18)",
-                borderTop: `3px solid ${kpi.accent}`,
-              }}
-            >
-              <div style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.06em", color: "#9cb8d8" }}>
-                {kpi.label}
-              </div>
-              <div style={{ fontSize: "1.65rem", fontWeight: 800, color: "#ffffff", marginBlock: "0.25rem" }}>
-                {kpi.value}
-              </div>
-              <div style={{ fontSize: "0.8rem", color: "#b9d1ea" }}>{kpi.sub}</div>
-            </div>
+            ["Canonical sitemap URLs", totalCanonicalUrls, "Non-product pages plus indexable parts"],
+            ["Indexable parts", indexableParts.length, "Included in product sitemap chunks"],
+            ["Noindex parts", noindexParts, "Still accessible/searchable; excluded from XML sitemap"],
+            ["Sitemap files", sitemapChunks.length, `${SITEMAP_CHUNK.toLocaleString("en-US")} product URLs maximum per chunk`],
+            ["Indexable brands", indexableBrands.length, `${brands.length - indexableBrands.length} low-volume brands noindex`],
+            ["Indexable platforms", indexablePlatforms.length, `${platforms.length - indexablePlatforms.length} low-reference platforms noindex`],
+            ["Categories and guides", categories.length + guides.length, `${categories.length} categories; ${guides.length} guides`],
+            ["SEO Basic Auth", authConfigured ? "Configured" : "Missing", "Username and password values are never displayed here"],
+          ].map(([label, value, detail]) => (
+            <article className="seo-card" key={String(label)}>
+              <strong>{typeof value === "number" ? value.toLocaleString("en-US") : value}</strong>
+              <span>{label}</span>
+              <small>{detail}</small>
+            </article>
           ))}
-        </section>
-
-        {/* Two-column main content */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: "1.5rem", marginBottom: "1.5rem" }}>
-          {/* Sitemap Chunking Table */}
-          <section
-            style={{
-              padding: "1.5rem",
-              borderRadius: "0.9rem",
-              background: "rgba(20, 34, 49, 0.78)",
-              border: "1px solid rgba(169, 196, 227, 0.18)",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
-              <h2 style={{ margin: 0, fontSize: "1.2rem", color: "#ffffff" }}>1. Sitemap Chunking</h2>
-              <Link href="/sitemap-index.xml" style={{ color: "#7dd3fc", fontSize: "0.85rem", fontWeight: 600 }}>
-                /sitemap-index.xml &rarr;
-              </Link>
-            </div>
-            <p style={{ fontSize: "0.88rem", color: "#9cb8d8", marginTop: 0 }}>
-              Configured via <code>SITEMAP_CHUNK={SITEMAP_CHUNK}</code> in <code>src/lib/sitemap.ts</code>. Chunk 0
-              serves non-product routes; chunks 1–{sitemapChunks.length - 1} serve indexable part URLs.
-            </p>
-            <div style={{ overflowX: "auto" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.86rem" }}>
-                <thead>
-                  <tr style={{ borderBottom: "1px solid rgba(169, 196, 227, 0.2)", textAlign: "left", color: "#9cb8d8" }}>
-                    <th style={{ padding: "0.55rem 0.5rem" }}>Chunk</th>
-                    <th style={{ padding: "0.55rem 0.5rem" }}>Endpoint</th>
-                    <th style={{ padding: "0.55rem 0.5rem" }}>Scope</th>
-                    <th style={{ padding: "0.55rem 0.5rem", textAlign: "right" }}>URLs</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {chunkRows.map((row) => (
-                    <tr key={row.id} style={{ borderBottom: "1px solid rgba(169, 196, 227, 0.1)" }}>
-                      <td style={{ padding: "0.55rem 0.5rem", fontWeight: 700, color: "#ffffff" }}>#{row.id}</td>
-                      <td style={{ padding: "0.55rem 0.5rem" }}>
-                        <Link href={row.url} style={{ color: "#7dd3fc" }}>
-                          {row.url}
-                        </Link>
-                      </td>
-                      <td style={{ padding: "0.55rem 0.5rem", color: "#cbd5e1" }}>{row.scope}</td>
-                      <td style={{ padding: "0.55rem 0.5rem", textAlign: "right", fontWeight: 600, color: "#ffffff" }}>
-                        {row.count.toLocaleString("en-US")}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          {/* Metadata & Canonical Rules */}
-          <section
-            style={{
-              padding: "1.5rem",
-              borderRadius: "0.9rem",
-              background: "rgba(20, 34, 49, 0.78)",
-              border: "1px solid rgba(169, 196, 227, 0.18)",
-            }}
-          >
-            <h2 style={{ margin: "0 0 1rem", fontSize: "1.2rem", color: "#ffffff" }}>2. Metadata &amp; Indexation Rules</h2>
-            <ul style={{ margin: 0, paddingLeft: "1.15rem", lineHeight: 1.75, fontSize: "0.9rem", color: "#cbd5e1" }}>
-              <li>
-                <strong>Title Normalization:</strong> Clipped cleanly at <code>48</code> chars in{" "}
-                <code>createPageMetadata()</code> + <code>| TurboIron</code> layout template.
-              </li>
-              <li>
-                <strong>Meta Description:</strong> Clipped at word boundaries to <code>160</code> chars.
-              </li>
-              <li>
-                <strong>Canonical URLs:</strong> Strips query strings, hashes, and trailing slashes via{" "}
-                <code>alternates.canonical</code> + <code>metadataBase</code>.
-              </li>
-              <li>
-                <strong>Indexable Robots:</strong> <code>index, follow</code>, <code>max-image-preview: large</code>,{" "}
-                <code>max-snippet: -1</code>, <code>max-video-preview: -1</code>.
-              </li>
-              <li>
-                <strong>Thin / Gated Robots:</strong> <code>noindex, follow</code> on parts failing{" "}
-                <code>seoIndexable</code>, brands with <code>&lt; 3</code> parts, and platforms with{" "}
-                <code>&lt; 3</code> parts.
-              </li>
-              <li>
-                <strong>Social Cards:</strong> OpenGraph (<code>1200x630</code> <code>/images/og-default.png</code>) &amp;
-                Twitter <code>summary_large_image</code>.
-              </li>
-            </ul>
-          </section>
         </div>
 
-        {/* Second Row: Crawlers/LLMO + JSON-LD + Gaps */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "1.5rem", marginBottom: "1.5rem" }}>
-          <section
-            style={{
-              padding: "1.5rem",
-              borderRadius: "0.9rem",
-              background: "rgba(20, 34, 49, 0.78)",
-              border: "1px solid rgba(169, 196, 227, 0.18)",
-            }}
-          >
-            <h2 style={{ margin: "0 0 0.85rem", fontSize: "1.15rem", color: "#ffffff" }}>3. Crawlers, AI &amp; LLMO</h2>
-            <p style={{ fontSize: "0.86rem", color: "#9cb8d8", marginTop: 0 }}>
-              Endpoints:{" "}
-              <Link href="/robots.txt" style={{ color: "#7dd3fc" }}>/robots.txt</Link> ·{" "}
-              <Link href="/llms.txt" style={{ color: "#7dd3fc" }}>/llms.txt</Link>
-            </p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem", marginBottom: "1rem" }}>
-              {AI_CRAWLERS.map((bot) => (
-                <span
-                  key={bot}
-                  style={{
-                    fontSize: "0.78rem",
-                    padding: "0.25rem 0.6rem",
-                    borderRadius: "0.45rem",
-                    background: "rgba(74, 222, 128, 0.12)",
-                    border: "1px solid rgba(74, 222, 128, 0.3)",
-                    color: "#86efac",
-                  }}
-                >
-                  {bot}
-                </span>
-              ))}
-            </div>
-            <ul style={{ margin: 0, paddingLeft: "1.15rem", lineHeight: 1.7, fontSize: "0.88rem", color: "#cbd5e1" }}>
-              <li>
-                <strong>Disallowed:</strong> <code>/api/</code>, <code>/data/</code>, and <code>/seo-details</code>{" "}
-                (Basic Auth + <code>X-Robots-Tag: noindex, nofollow</code>)
-              </li>
-              <li>
-                <strong>llms.txt Coverage:</strong> Verified contact details, curated brand/platform links, and{" "}
-                <strong>{faqPageItems.length}</strong> FAQ answers (+ <strong>{homeFaqs.length}</strong> home FAQs).
-              </li>
-            </ul>
-          </section>
+        <Panel title="How to access and protect this dashboard">
+          <ol>
+            <li>Set <code>SEO_USER</code> and a strong <code>SEO_PASSWORD</code> in the deployment environment or local <code>.env</code>.</li>
+            <li>Both variables are required. If either is missing or Basic Auth credentials are incorrect, the proxy responds with <code>401 Unauthorized</code>.</li>
+            <li><code>src/proxy.ts</code> protects <code>/seo-details</code> and all nested paths. Credential comparisons use constant-time equality.</li>
+            <li>The page metadata sets <code>noindex, nofollow, nocache, nosnippet</code>; the proxy also sends <code>X-Robots-Tag: noindex, nofollow</code>.</li>
+          </ol>
+          <p className="seo-callout">robots.txt is crawler guidance, not access control. This dashboard is protected by Basic Auth; do not put credentials in client-side code or commit real passwords.</p>
+        </Panel>
 
-          <section
-            style={{
-              padding: "1.5rem",
-              borderRadius: "0.9rem",
-              background: "rgba(20, 34, 49, 0.78)",
-              border: "1px solid rgba(169, 196, 227, 0.18)",
-            }}
-          >
-            <h2 style={{ margin: "0 0 0.85rem", fontSize: "1.15rem", color: "#ffffff" }}>4. Structured Data (JSON-LD)</h2>
-            <ul style={{ margin: 0, paddingLeft: "1.15rem", lineHeight: 1.75, fontSize: "0.88rem", color: "#cbd5e1" }}>
-              <li>
-                <strong>Global Layout:</strong> <code>Organization</code> &amp; <code>WebSite</code> (<code>SearchAction</code>)
-              </li>
-              <li>
-                <strong>Home Page:</strong> <code>WebPage</code> (<code>SpeakableSpecification</code>) &amp;{" "}
-                <code>HowTo</code>
-              </li>
-              <li>
-                <strong>Parts &amp; Products:</strong> <code>Product</code> &amp; <code>BreadcrumbList</code>
-              </li>
-              <li>
-                <strong>Guides / Blog:</strong> <code>Article</code> &amp; <code>BreadcrumbList</code>
-              </li>
-              <li>
-                <strong>FAQ &amp; Entity Pages:</strong> <code>FAQPage</code> &amp; <code>BreadcrumbList</code>
-              </li>
-              <li>
-                <strong>XSS Sanitization:</strong> <code>JsonLd</code> escapes <code>&lt;</code> to <code>\u003c</code>.
-              </li>
-            </ul>
-          </section>
+        <Panel title="Environment setup and access test">
+          <p>Add credentials to the local <code>.env</code> file or your production environment settings:</p>
+          <pre className="seo-code">SEO_USER=your_username{"\n"}SEO_PASSWORD=your_strong_password</pre>
+          <p>Run <code>npm run dev</code> or <code>npm run build &amp;&amp; npm run start</code>, then open <code>http://localhost:3000/seo-details</code>. Sign in with the configured Basic Auth credentials. Test that unauthenticated access returns 401 and the rendered page includes noindex directives.</p>
+        </Panel>
 
-          <section
-            style={{
-              padding: "1.5rem",
-              borderRadius: "0.9rem",
-              background: "rgba(20, 34, 49, 0.78)",
-              border: "1px solid rgba(169, 196, 227, 0.18)",
-            }}
-          >
-            <h2 style={{ margin: "0 0 0.85rem", fontSize: "1.15rem", color: "#ffffff" }}>5. Content &amp; GEO Gaps</h2>
-            <ul style={{ margin: 0, paddingLeft: "1.15rem", lineHeight: 1.75, fontSize: "0.88rem", color: "#cbd5e1" }}>
-              <li>
-                <strong>Guide Publication Dates:</strong>{" "}
-                <strong style={{ color: guidesWithDates.length === guides.length ? "#86efac" : "#fcd34d" }}>
-                  {guidesWithDates.length} / {guides.length}
-                </strong>{" "}
-                guides have verified <code>publishedAt</code> dates.
-              </li>
-              <li>
-                <strong>Thin Part Descriptions:</strong>{" "}
-                <strong style={{ color: "#fcd34d" }}>{noindexParts.toLocaleString("en-US")}</strong> parts remain{" "}
-                <code>noindex</code> until enriched with verified technical specs.
-              </li>
-              <li>
-                <strong>Synthetic Timestamps:</strong> Disabled — <code>lastmod</code> is omitted on parts to avoid
-                unverified import dates.
-              </li>
-            </ul>
-          </section>
-        </div>
-
-        {/* Per-Page Meta Tags, Titles & Descriptions */}
-        <section
-          style={{
-            padding: "1.5rem",
-            borderRadius: "0.9rem",
-            background: "rgba(20, 34, 49, 0.78)",
-            border: "1px solid rgba(169, 196, 227, 0.18)",
-            marginBottom: "1.5rem",
-          }}
-        >
-          <h2 style={{ margin: "0 0 0.45rem", fontSize: "1.2rem", color: "#ffffff" }}>
-            6. Per-Page Meta Tags, Titles, Descriptions &amp; Schemas ({PAGE_META_CATALOG.length} Routes)
-          </h2>
-          <p style={{ margin: "0 0 1rem", fontSize: "0.86rem", color: "#9cb8d8" }}>
-            Every route below inherits <code>metadataBase</code> (<code>{site.domain}</code>), OpenGraph{" "}
-            <code>1200x630</code> image (<code>/images/og-default.png</code>), and Twitter{" "}
-            <code>summary_large_image</code> from <code>createPageMetadata()</code>.
+        <Panel title="XML sitemap chunking">
+          <p>
+            Sitemap index: <Link href="/sitemap-index.xml">{site.domain}/sitemap-index.xml</Link>. Product chunk size is fixed at {SITEMAP_CHUNK.toLocaleString("en-US")} URLs, below the 50,000-URL protocol limit. Chunk 0 contains non-product URLs; chunks 1 onward contain indexable part URLs.
           </p>
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.83rem" }}>
-              <thead>
-                <tr style={{ borderBottom: "1px solid rgba(169, 196, 227, 0.22)", textAlign: "left", color: "#9cb8d8" }}>
-                  <th style={{ padding: "0.6rem 0.55rem", whiteSpace: "nowrap" }}>Route</th>
-                  <th style={{ padding: "0.6rem 0.55rem", minWidth: "210px" }}>Title</th>
-                  <th style={{ padding: "0.6rem 0.55rem", minWidth: "260px" }}>Meta Description</th>
-                  <th style={{ padding: "0.6rem 0.55rem", minWidth: "160px" }}>Canonical &amp; Robots</th>
-                  <th style={{ padding: "0.6rem 0.55rem", minWidth: "160px" }}>OG &amp; JSON-LD</th>
-                </tr>
-              </thead>
-              <tbody>
-                {PAGE_META_CATALOG.map((item) => (
-                  <tr key={item.route} style={{ borderBottom: "1px solid rgba(169, 196, 227, 0.1)", verticalAlign: "top" }}>
-                    <td style={{ padding: "0.65rem 0.55rem", whiteSpace: "nowrap" }}>
-                      <code style={{ color: "#7dd3fc", fontWeight: 700 }}>{item.route}</code>
-                    </td>
-                    <td style={{ padding: "0.65rem 0.55rem", color: "#ffffff", fontWeight: 600 }}>{item.title}</td>
-                    <td style={{ padding: "0.65rem 0.55rem", color: "#cbd5e1", lineHeight: 1.5 }}>{item.description}</td>
-                    <td style={{ padding: "0.65rem 0.55rem", color: "#b9d1ea", lineHeight: 1.5 }}>
-                      <div><code>{item.canonical}</code></div>
-                      <div style={{ fontSize: "0.78rem", color: item.robots.includes("noindex") ? "#fcd34d" : "#86efac", marginTop: "0.2rem" }}>
-                        {item.robots}
-                      </div>
-                    </td>
-                    <td style={{ padding: "0.65rem 0.55rem", color: "#cbd5e1", lineHeight: 1.5 }}>
-                      <div><strong>OG:</strong> <code>{item.ogType}</code></div>
-                      <div style={{ fontSize: "0.78rem", color: "#9cb8d8", marginTop: "0.2rem" }}>{item.schemas}</div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+          <Table minWidth="820px">
+            <thead><tr><th>Chunk ID</th><th>Contents</th><th>URL count</th><th>Endpoint</th><th>Index reference</th></tr></thead>
+            <tbody>{chunkRows.map((row) => (
+              <tr key={row.id}>
+                <td>{row.id}</td><td>{row.scope}</td><td>{row.count.toLocaleString("en-US")}</td>
+                <td><Link href={row.url}>{row.url}</Link></td>
+                <td>{site.domain}{row.url}</td>
+              </tr>
+            ))}</tbody>
+          </Table>
+          <ul>
+            <li>URLs come from canonical route paths on {site.domain}; part entries are limited to records with <code>seoIndexable === true</code>.</li>
+            <li>Brands with at least 3 parts and platforms with at least 3 matching references enter the XML sitemap. Categories and guides are included.</li>
+            <li>Filtered catalogue/entity pages and thin part pages are not included. XML index and chunk endpoints use aligned shared caching.</li>
+          </ul>
+        </Panel>
 
-        {/* Route Templates */}
-        <section
-          style={{
-            padding: "1.5rem",
-            borderRadius: "0.9rem",
-            background: "rgba(20, 34, 49, 0.78)",
-            border: "1px solid rgba(169, 196, 227, 0.18)",
-          }}
-        >
-          <h2 style={{ margin: "0 0 0.85rem", fontSize: "1.15rem", color: "#ffffff" }}>
-            7. Metadata-Enabled Route Templates ({METADATA_ROUTE_TEMPLATES.length})
-          </h2>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-            {METADATA_ROUTE_TEMPLATES.map((route) => (
-              <code
-                key={route}
-                style={{
-                  fontSize: "0.8rem",
-                  padding: "0.3rem 0.65rem",
-                  borderRadius: "0.45rem",
-                  background: "rgba(15, 23, 42, 0.85)",
-                  border: "1px solid rgba(169, 196, 227, 0.2)",
-                  color: "#e2e8f0",
-                }}
-              >
-                {route}
-              </code>
-            ))}
+        <Panel title="Crawler access policy">
+          <p><Link href="/robots.txt">{site.domain}/robots.txt</Link> applies the same crawl policy to the default user agent and the listed AI crawlers.</p>
+          <Table minWidth="760px">
+            <thead><tr><th>User-agent group</th><th>Policy</th><th>Disallowed paths</th></tr></thead>
+            <tbody>
+              <tr><td>Default: <code>*</code></td><td>Allow <code>/</code></td><td><code>/api/</code>, <code>/data/</code>, <code>/seo-details</code>, <code>/seo-details/</code></td></tr>
+              <tr><td>Named AI crawlers</td><td>Allow <code>/</code>; same disallow list</td><td>{AI_CRAWLERS.map((crawler) => <span className="seo-pill" key={crawler}>{crawler}</span>)}</td></tr>
+              <tr><td>Sitemap</td><td colSpan={2}>{site.domain}/sitemap-index.xml</td></tr>
+            </tbody>
+          </Table>
+          <p className="seo-muted">Legacy <code>/products</code> routes are not blocked: crawlers may follow their redirects to canonical <code>/parts</code> URLs.</p>
+        </Panel>
+
+        <Panel title="Metadata, canonical and social preview rules">
+          <div className="seo-two-col">
+            <div>
+              <h3>Shared metadata helper</h3>
+              <ul>
+                <li>Title base is normalized and clipped to a maximum of 48 characters; the root layout adds the <code>| TurboIron</code> title suffix.</li>
+                <li>Description is normalized and clipped to 160 characters.</li>
+                <li>Canonical paths drop query/hash values and normalize leading/trailing slashes; <code>metadataBase</code> uses {site.domain}.</li>
+                <li>Indexable pages allow indexing and following; noindex pages set <code>index: false</code>, <code>follow: true</code>.</li>
+                <li>Open Graph defaults to <code>website</code>, with guide details using <code>article</code>; the shared image is <code>/images/og-default.png</code>.</li>
+                <li>Twitter cards use <code>summary_large_image</code> and the shared Open Graph image.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Indexation thresholds</h3>
+              <ul>
+                <li>Parts: <code>seoIndexable</code> must be true.</li>
+                <li>Brands: at least 3 associated parts; filtered pages are noindex.</li>
+                <li>Platforms: at least 3 matching parts; filtered pages are noindex.</li>
+                <li>Categories: indexable canonical category pages; filtered pages are noindex.</li>
+                <li>Parts catalogue query variants: noindex to avoid indexing filtered/search URLs.</li>
+                <li>Unknown part/brand/category/platform/guide pages return not-found and noindex metadata where applicable.</li>
+              </ul>
+            </div>
           </div>
-        </section>
+        </Panel>
+
+        <Panel title="JSON-LD and content quality gaps">
+          <p>Global structured data is emitted site-wide: <code>Organization</code> and <code>WebSite</code>. Page-level schema types detected in the project:</p>
+          <div>{schemas.map((schema) => <span className="seo-pill" key={schema}>{schema}</span>)}</div>
+          <div className="seo-two-col">
+            <div>
+              <h3>Guide and part content</h3>
+              <ul>
+                <li>Guides with verified publication dates: {guidesWithDates} of {guides.length}. No dates are invented for undated guides.</li>
+                <li>Part description length: under 40 characters: {descriptionStats.underForty.toLocaleString("en-US")}; 40–79 characters: {descriptionStats.fortyToSeventyNine.toLocaleString("en-US")}; 80+ characters: {descriptionStats.eightyPlus.toLocaleString("en-US")}.</li>
+                <li>{noindexParts.toLocaleString("en-US")} part pages are noindex under the current quality gate; enrich with verified details before changing indexability.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Measurement and external evidence</h3>
+              <ul>
+                <li>Search volume and keyword difficulty require a connected keyword research source; no metrics are fabricated.</li>
+                <li>Google Search Console and GA4 are not connected to this local dashboard; clicks, impressions, query positions and RFQ conversions need account access.</li>
+                <li>Live response status and Core Web Vitals require production/browser monitoring; sitemap checks verify generated URL structure, not Google indexing outcomes.</li>
+                <li>FAQ coverage available in <code>/llms.txt</code>: {faqItems.length} FAQ-page answers; home page FAQs: {homeFaqs.length}.</li>
+              </ul>
+            </div>
+          </div>
+        </Panel>
+
+        <Panel title={`Per-page metadata catalog (${META_CATALOG.length} route templates)`}>
+          <p>Dynamic route rows show the exact source template; values vary by the specific part, brand, category, platform or guide. Shared defaults and conditional noindex rules are described above.</p>
+          <Table minWidth="1500px">
+            <thead><tr><th>Route template</th><th>Title</th><th>Meta description</th><th>Canonical</th><th>Robots</th><th>OG type</th><th>JSON-LD schema</th></tr></thead>
+            <tbody>{META_CATALOG.map((row) => (
+              <tr key={row.route}>
+                <td><code>{row.route}</code></td><td>{row.title}</td><td>{row.description}</td><td><code>{row.canonical}</code></td><td>{row.robots}</td><td>{row.og}</td><td>{row.schema}</td>
+              </tr>
+            ))}</tbody>
+          </Table>
+        </Panel>
+
+        <Panel title="LLM discovery file">
+          <p><Link href="/llms.txt">{site.domain}/llms.txt</Link> is an optional human- and machine-readable overview, not a replacement for XML sitemaps or robots.txt. It includes curated public routes, categories, eligible brands/platforms, guides, FAQ answers and contact information.</p>
+          <p>Its route is statically generated with one-hour browser caching and stale-while-revalidate. Crawl/index directives remain controlled by page metadata, robots.txt and HTTP responses.</p>
+        </Panel>
       </div>
-    </div>
+    </main>
   );
 }

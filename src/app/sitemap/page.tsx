@@ -34,8 +34,8 @@ export default async function HtmlSitemapPage() {
   });
 
   const sortedCategories = [...categories].sort((a, b) => a.name.localeCompare(b.name));
-  const sortedBrands = [...brands].sort((a, b) => a.name.localeCompare(b.name));
-  const sortedPlatforms = [...platforms].sort((a, b) => a.name.localeCompare(b.name));
+  const sortedBrands = brands.filter((brand) => brand.count >= 3).sort((a, b) => a.name.localeCompare(b.name));
+  const sortedPlatforms = platforms.filter((platform) => platform.partCount >= 3).sort((a, b) => a.name.localeCompare(b.name));
 
   const totalLinks =
     mainPages.length +

@@ -30,6 +30,7 @@ async function collectRoutes(directory, parent = "") {
 const routePatterns = await collectRoutes(appDir);
 function routeMatches(candidate) {
   const normalized = candidate.split(/[?#]/, 1)[0].replace(/\/$/, "") || "/";
+  if (["/robots.txt", "/llms.txt", "/sitemap-index.xml"].includes(normalized)) return true;
   return routePatterns.some((pattern) => {
     const patternSegments = pattern.split("/").filter(Boolean);
     const candidateSegments = normalized.split("/").filter(Boolean);

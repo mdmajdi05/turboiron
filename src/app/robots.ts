@@ -9,8 +9,8 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   const privatePaths = [
     "/api/",
     "/data/",
-    "/products",
-    "/products/",
+    "/seo-details",
+    "/seo-details/",
   ];
 
   return {

@@ -12,24 +12,19 @@ function isAuthorizedForSeoDetails(request: NextRequest): boolean {
   const expectedUser = process.env.SEO_USER;
   const expectedPass = process.env.SEO_PASSWORD;
   if (!expectedUser || !expectedPass) return false;
-
   const auth = request.headers.get("authorization");
   if (!auth || !auth.startsWith("Basic ")) return false;
-
   const decoded = Buffer.from(auth.slice(6), "base64").toString("utf8");
   const colonIdx = decoded.indexOf(":");
   if (colonIdx === -1) return false;
-
-  const user = decoded.slice(0, colonIdx);
-  const pass = decoded.slice(colonIdx + 1);
-  return safeEqual(user, expectedUser) && safeEqual(pass, expectedPass);
+  return safeEqual(decoded.slice(0, colonIdx), expectedUser)
+    && safeEqual(decoded.slice(colonIdx + 1), expectedPass);
 }
 
 export function proxy(request:NextRequest){
   const isSeoDetails =
-    request.nextUrl.pathname === "/seo-details" ||
-    request.nextUrl.pathname.startsWith("/seo-details/");
-
+    request.nextUrl.pathname === "/seo-details"
+    || request.nextUrl.pathname.startsWith("/seo-details/");
   if (isSeoDetails && !isAuthorizedForSeoDetails(request)) {
     return new NextResponse("Unauthorized", {
       status: 401,
