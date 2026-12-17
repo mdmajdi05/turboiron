@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const part = await getPartBySlug(slug);
-  if (!part) return { title: "Part not found | TurboIron", robots: { index: false, follow: true } };
+  if (!part) return { title: "Part not found | TurboIron", robots: { index: false, follow: false, nocache: true, nosnippet: true } };
   return createPageMetadata({
     title: `${part.partNumber} ${part.brandName} Spare Part`,
     description: `${part.title}. Request a quotation for ${part.partNumber} by ${part.brandName} from TurboIron.`,

@@ -69,7 +69,7 @@ for (const file of metadataRoutes) {
   if (!/export\s+(?:const\s+metadata|async\s+function\s+generateMetadata|function\s+generateMetadata)/.test(content)) errors.push(`${file} is missing page metadata`);
 }
 const seoHelper = await readSource("src/lib/seo.ts");
-if (!seoHelper.includes("alternates: { canonical: path }")) errors.push("SEO helper does not set canonical URLs");
+if (!seoHelper.includes("alternates:") || !seoHelper.includes("canonical")) errors.push("SEO helper does not set canonical URLs");
 if (!seoHelper.includes("openGraph:")) errors.push("SEO helper does not set Open Graph metadata");
 if (!seoHelper.includes("twitter:")) errors.push("SEO helper does not set Twitter metadata");
 if (!seoHelper.includes("robots:")) errors.push("SEO helper does not set robots directives");

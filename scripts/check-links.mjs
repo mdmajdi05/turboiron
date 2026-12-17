@@ -19,7 +19,7 @@ async function collectRoutes(directory, parent = "") {
       // Route groups do not contribute to the public URL.
       const segment = entry.name.startsWith("(") && entry.name.endsWith(")") ? "" : entry.name;
       output.push(...await collectRoutes(absolute, [parent, segment].filter(Boolean).join("/")));
-    } else if (entry.isFile() && entry.name === "page.tsx") {
+    } else if (entry.isFile() && (entry.name === "page.tsx" || entry.name === "route.ts")) {
       const route = `/${parent}`.replace(/\/$/, "") || "/";
       output.push(route);
     }

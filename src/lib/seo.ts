@@ -19,10 +19,15 @@ function cleanText(value: string, maximum: number) {
 export function createPageMetadata({ title, description, path, noindex = false, openGraphType = "website" }: PageMetadataInput): Metadata {
   const safeTitle = cleanText(title.replace(/\s*\|\s*TurboIron$/i, ""), 48);
   const safeDescription = cleanText(description, 160);
+  const canonicalPath = (() => {
+    const [pathname] = path.split(/[?#]/, 1);
+    const normalized = pathname === "/" ? "/" : `/${pathname.replace(/^\/+|\/+$/g, "")}`;
+    return normalized;
+  })();
   return {
     title: safeTitle,
     description: safeDescription,
-    alternates: { canonical: path },
+    alternates: { canonical: canonicalPath },
     robots: noindex
       ? {
           index: false,
@@ -47,7 +52,7 @@ export function createPageMetadata({ title, description, path, noindex = false, 
       type: openGraphType,
       title: `${safeTitle} | TurboIron`,
       description: safeDescription,
-      url: path,
+      url: canonicalPath,
       siteName: "TurboIron",
       images: [{ url: "/images/og-default.png", width: 1200, height: 630, alt: "TurboIron gas turbine and industrial spare-parts sourcing" }],
     },

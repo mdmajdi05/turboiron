@@ -82,7 +82,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const guide = (await getGuides()).find((item) => item.slug === slug);
   return guide
     ? createPageMetadata({ title: guide.title, description: guide.excerpt, path: `/blog/${slug}`, openGraphType: "article" })
-    : { title: "Guide not found", robots: { index: false, follow: true } };
+    : { title: "Guide not found", robots: { index: false, follow: false, nocache: true, nosnippet: true } };
 }
 
 export default async function GuideDetailPage({ params }: { params: Promise<{ slug: string }> }) {
