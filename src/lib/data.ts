@@ -24,7 +24,7 @@ import type {
 } from "@/types";
 
 /** The single server-side reader for every editable JSON/text data file. */
-const publicData = path.join(process.cwd(), "public", "data");
+const publicData = path.join(process.cwd(), "data");
 
 async function readJson<T>(name: string): Promise<T> {
   const filePath = path.join(publicData, name);

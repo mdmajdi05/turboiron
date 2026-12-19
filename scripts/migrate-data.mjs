@@ -6,7 +6,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const dir = path.join(root, "public/data");
+const dir = path.join(root, "data");
 const sourceFiles = ["brands.json", "legacy-catalog.json", "nav.json", "products.json"];
 const replacements = [
   [/AGO Aviation/gi, "TurboIron"],
@@ -34,4 +34,4 @@ for (const file of sourceFiles) {
   }
 }
 console.log(`${write ? "Applied" : "Dry run found"} ${total} matching source-data occurrence(s).`);
-if (!write) console.log("Run `node scripts/migrate-data.mjs --write` only after confirming the target brand and domain replacements. All edits remain inside public/data/.");
+if (!write) console.log("Run `node scripts/migrate-data.mjs --write` only after confirming the target brand and domain replacements. All edits remain inside data/");

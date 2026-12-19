@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const dataDir = path.join(root, "public", "data");
+const dataDir = path.join(root, "data");
 const errors = [];
 const readJson = async (name) => JSON.parse(await fs.readFile(path.join(dataDir, name), "utf8"));
 const readSource = async (name) => fs.readFile(path.join(root, name), "utf8");
@@ -44,7 +44,7 @@ const requiredFiles = [
   "guides.json", "featured.json", "search-index.json", "platforms.json", "navigation.json", "site.json",
   "site-content.json", "parts",
 ];
-for (const file of requiredFiles) if (!(await exists(path.join("public/data", file)))) errors.push(`Missing public/data/${file}`);
+for (const file of requiredFiles) if (!(await exists(path.join("data", file)))) errors.push(`Missing data/${file}`);
 
 const llmsRoute = await readSource("src/app/llms.txt/route.ts");
 const dataLoader = await readSource("src/lib/data.ts");
@@ -78,7 +78,6 @@ if (!(await exists("public/images/og-default.png"))) errors.push("A raster Open 
 
 const robots = await readSource("src/app/robots.ts");
 if (!robots.includes("/api/")) errors.push("robots.ts must disallow API routes");
-if (!robots.includes("/data/")) errors.push("robots.ts must disallow raw catalogue data files");
 for (const bot of ["GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot", "Google-Extended"]) {
   if (!robots.includes(bot)) errors.push(`robots.ts is missing ${bot}`);
 }

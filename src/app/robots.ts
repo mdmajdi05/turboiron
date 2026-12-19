@@ -8,7 +8,6 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   const domain = site.domain.replace(/\/+$/, "");
   const privatePaths = [
     "/api/",
-    "/data/",
     "/seo-details",
     "/seo-details/",
   ];
