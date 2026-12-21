@@ -4,7 +4,7 @@ export type IconName =
   | "message-circle" | "external-link" | "clock" | "package" | "clipboard" | "wrench" | "gauge" | "loader" | "send" | "book-open" | "map-pin"
   | "plus" | "minus" | "settings" | "gear" | "download" | "circle-help" | "refresh" | "factory" | "layers" | "bot" | "list-filter" | "activity" | "zap" | "bolt"
   | "workflow" | "scan-search" | "database" | "info" | "radio" | "truck" | "turbine" | "valve" | "quote" | "anchor" | "badge-check"
-  | "cpu" | "flame" | "fuel" | "hash" | "pipette" | "plane" | "rotate" | "sliders" | "thermometer";
+  | "cpu" | "flame" | "fuel" | "globe" | "hash" | "pipette" | "plane" | "rotate" | "sliders" | "thermometer";
 
 export type Part = {
   id: string;
@@ -67,6 +67,7 @@ export type Brand = {
   appCounts?: Record<string, number>;
   apps?: string[];
   icon?: IconName;
+  logo?: string;
 };
 
 export type Category = {

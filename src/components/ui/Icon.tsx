@@ -64,6 +64,7 @@ const paths: Partial<Record<IconName, ReactNode>> = {
   cpu: <><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4M9 9h6v6H9z"/></>,
   flame: <path d="M12 22c4.4 0 7-3 7-7 0-3-1.6-5.1-4.5-8-.2 2.2-1.3 3.6-2.5 4.5C12.2 7.2 10.7 4.7 8 2 8.4 6.5 5 9.1 5 14c0 4.8 2.8 8 7 8Z"/>,
   fuel: <><rect x="4" y="4" width="12" height="17" rx="2"/><path d="M7 8h6v5H7zm9 1h2l2 3v6a2 2 0 0 1-4 0v-5"/></>,
+  globe: <><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></>,
   hash: <path d="M5 9h14M4 15h14M10 3 8 21m8-18-2 18"/>,
   pipette: <><path d="m4 20 9-9m-1-7 8 8m-5-11 8 8M5 19l-2 2m5-5 4 4m-5-7 4 4"/><path d="m12 4 3-3 8 8-3 3"/></>,
   plane: <path d="m2 16 20-5-7-3-3-7-2 1 1 7-6 3-3-2-2 1 3 5-1 2Z"/>,
@@ -72,7 +73,7 @@ const paths: Partial<Record<IconName, ReactNode>> = {
   thermometer: <><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0Z"/><path d="M12 12v5"/></>,
 };
 
-export function Icon({ name, size = 18, strokeWidth = 1.5, className, ...props }: SVGProps<SVGSVGElement> & { name: IconName; size?: number; strokeWidth?: number }) {
+export function Icon({ name, size = 18, strokeWidth = 1.75, className, ...props }: SVGProps<SVGSVGElement> & { name: IconName; size?: number; strokeWidth?: number }) {
   return (
     <svg
       width={size}

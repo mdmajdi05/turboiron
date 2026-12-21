@@ -5,9 +5,10 @@ import { Icon } from "@/components/ui/Icon";
 import { getFAQs, getGuides, getSiteConfig } from "@/lib/data";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { FaqAccordion } from "@/components/seo/FaqAccordion";
-import { QuickAnswerBox } from "@/components/seo/QuickAnswerBox";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { createPageMetadata } from "@/lib/seo";
+import { QuoteButton } from "@/components/enquiry/QuoteButton";
+import { CardEmblem } from "@/components/ui/CardEmblem";
 
 type GuideBlock =
   | { type: "h2" | "h3"; text: string; id: string }
@@ -64,7 +65,7 @@ function getReadingTime(content: string): number {
 
 function GuideContent({ blocks }: { blocks: GuideBlock[] }) {
   return (
-    <div className="guide-prose">
+    <div className="bd3-prose">
       {blocks.map((block, index) => {
         if (block.type === "h2") return <h2 id={block.id} key={`${block.id}-${index}`}>{block.text}</h2>;
         if (block.type === "h3") return <h3 id={block.id} key={`${block.id}-${index}`}>{block.text}</h3>;
@@ -98,6 +99,9 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
   const blocks = parseGuideContent(guide.content);
   const headings = blocks.filter((block): block is { type: "h2"; text: string; id: string } => block.type === "h2");
   const readingTime = getReadingTime(guide.content);
+  const shareUrl = `${site.domain}/blog/${guide.slug}`;
+  const encodedUrl = encodeURIComponent(shareUrl);
+  const encodedTitle = encodeURIComponent(guide.title);
 
   const relatedGuides = allGuides
     .filter((item) => item.slug !== guide.slug)
@@ -119,9 +123,9 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
     "@type": "BlogPosting",
     headline: guide.title,
     description: guide.excerpt,
-    url: `${site.domain}/blog/${guide.slug}`,
+    url: shareUrl,
     publisher: { "@type": "Organization", name: "TurboIron", url: site.domain },
-    mainEntityOfPage: `${site.domain}/blog/${guide.slug}`,
+    mainEntityOfPage: shareUrl,
     ...(guide.publishedAt && !Number.isNaN(Date.parse(guide.publishedAt)) ? { datePublished: guide.publishedAt } : {}),
   };
   const howToSchema = guide.howToSteps?.length
@@ -135,102 +139,185 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
   const quickAnswer = `For ${guide.title.toLowerCase()}, buyers should share the complete part number or NSN/CAGE reference with the equipment model, frame, stage or position and any relevant drawing revision. Include quantity, requested condition, documentation and destination in the RFQ. Part identity, fitment, availability and commercial terms are confirmed by quote.`;
 
   return (
-    <div className="page-shell blog-detail-shell">
-      <div className="container blog-detail-container">
+    <div className="bd3-shell">
+      <div className="container bd3-container">
         <JsonLd data={articleSchema} />
         {howToSchema && <JsonLd data={howToSchema} />}
-        <div className="blog-detail-crumbs">
+
+        <div className="bd3-topbar">
+          <Link href="/blog" className="bd3-back-link">
+            <Icon name="arrow-right" size={14} className="bd3-back-icon" /> Back to Blog
+          </Link>
           <Breadcrumbs siteDomain={site.domain} items={[{ label: "Home", href: "/" }, { label: "Blog", href: "/blog" }, { label: guide.title }]} />
         </div>
 
-        <header className="blog-post-hero">
-          <div className="blog-post-hero-meta">
-            <span className="blog-post-cat">{guide.category}</span>
-            <span><Icon name="clock" size={14} /> {readingTime} min read</span>
-            <span><Icon name="book-open" size={14} /> Practical reference</span>
-          </div>
-          <h1>{guide.title}</h1>
-          <p className="blog-post-lede">{guide.excerpt}</p>
-        </header>
+        <div className="bd3-grid">
+          {/* Left Sticky Share Rail */}
+          <aside className="bd3-share-rail" aria-label="Share this guide">
+            <a
+              href={`https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bd3-share-btn"
+              aria-label="Share on X"
+              title="Share on X"
+            >
+              𝕏
+            </a>
+            <a
+              href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bd3-share-btn"
+              aria-label="Share on LinkedIn"
+              title="Share on LinkedIn"
+            >
+              in
+            </a>
+            <a
+              href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bd3-share-btn"
+              aria-label="Share on Facebook"
+              title="Share on Facebook"
+            >
+              f
+            </a>
+            <a
+              href={`https://wa.me/?text=${encodedTitle}%20${encodedUrl}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bd3-share-btn"
+              aria-label="Share on WhatsApp"
+              title="Share on WhatsApp"
+            >
+              <Icon name="message-circle" size={16} />
+            </a>
+            <a
+              href={`mailto:?subject=${encodedTitle}&body=${encodedUrl}`}
+              className="bd3-share-btn"
+              aria-label="Share via Email"
+              title="Share via Email"
+            >
+              <Icon name="mail" size={15} />
+            </a>
+          </aside>
 
-        <div className="blog-post-layout">
-          <article className="blog-post-main">
-            <QuickAnswerBox title={`What should buyers know about ${guide.title.toLowerCase()}?`} text={quickAnswer} />
+          {/* Center Editorial Article */}
+          <article className="bd3-article">
+            <span className="bd3-cat-pill">{guide.category}</span>
+            <h1>{guide.title}</h1>
+
+            <div className="bd3-meta">
+              <span><Icon name="building-2" size={14} /> TurboIron Technical Team</span>
+              <span>
+                <Icon name="clock" size={14} />
+                {guide.publishedAt && !Number.isNaN(Date.parse(guide.publishedAt))
+                  ? `${guide.publishedAt} · ${readingTime} min read`
+                  : `${readingTime} min read`}
+              </span>
+            </div>
+
+            <section className="bd3-quick-answer">
+              <h2>{guide.title} at a Glance: Quick Answer</h2>
+              <p>{quickAnswer}</p>
+              <p>{guide.excerpt}</p>
+            </section>
+
+            {headings.length > 0 && (
+              <nav className="bd3-toc" aria-label="Contents">
+                <h2>In this guide:</h2>
+                <ul>
+                  {headings.map((heading) => (
+                    <li key={heading.id}>
+                      <a href={`#${heading.id}`}>– {heading.text}</a>
+                    </li>
+                  ))}
+                  <li><a href="#guide-faqs">– FAQs</a></li>
+                </ul>
+              </nav>
+            )}
 
             {guide.howToSteps?.length ? (
-              <section className="blog-post-howto">
-                <span className="eyebrow">Practical sequence</span>
+              <section className="bd3-howto">
                 <h2>How to prepare your quote request</h2>
                 <ol>
                   {guide.howToSteps.map((step, index) => (
                     <li key={step.name}>
-                      <span className="blog-post-step-num">{String(index + 1).padStart(2, "0")}</span>
-                      <div><strong>{step.name}</strong> <p>{step.text}</p></div>
+                      <strong>{index + 1}. {step.name}:</strong> {step.text}
                     </li>
                   ))}
                 </ol>
               </section>
             ) : null}
 
-            <div className="blog-post-prose">
-              <GuideContent blocks={blocks} />
-            </div>
+            <GuideContent blocks={blocks} />
 
-            <p className="guide-reference-note"><Icon name="info" size={16} /> This guide is procurement reference material, not a replacement for OEM documentation, approved engineering instructions or equipment-specific review.</p>
+            <p className="bd3-note">
+              <Icon name="info" size={16} />
+              <span>This guide is procurement reference material, not a replacement for OEM documentation, approved engineering instructions or equipment-specific review.</span>
+            </p>
 
-            <div className="blog-post-cta">
-              <div>
-                <span className="eyebrow">Continue your enquiry</span>
-                <h2>Ready to identify a component?</h2>
-                <p>Browse the catalogue or share a part reference with the TurboIron team.</p>
-              </div>
-              <Link href="/parts" className="button button-primary">Browse parts <Icon name="arrow-right" size={16} /></Link>
-            </div>
+            <section className="bd3-faq-wrap" id="guide-faqs">
+              <h2>FAQs</h2>
+              <FaqAccordion items={faqs} idPrefix="guide-faq" />
+            </section>
           </article>
 
-          <aside className="blog-post-sidebar">
-            {headings.length > 0 && (
-              <nav className="blog-post-toc" aria-label="Contents">
-                <div className="blog-post-toc-head"><Icon name="list-filter" size={15} /><span>In this guide</span></div>
-                <ol>
-                  {headings.map((heading) => (
-                    <li key={heading.id}><a href={`#${heading.id}`}>{heading.text}</a></li>
+          {/* Right Sticky Sidebar */}
+          <aside className="bd3-sidebar">
+            <div className="bd3-card bd3-cta-card">
+              <h3>Request a Sourcing Quote</h3>
+              <p>Share part numbers, equipment model, and quantity for quote-specific availability and lead times.</p>
+              <QuoteButton label="Send Enquiry" />
+              <Link href="/contact" className="bd3-card-sublink">
+                <Icon name="mail" size={14} /> Open full contact form
+              </Link>
+            </div>
+
+            <div className="bd3-side-group">
+              <span className="bd3-side-label">Related Catalogue</span>
+              <div className="bd3-product-card">
+                <div className="bd3-product-top">
+                  <CardEmblem name="turbine" size={38} />
+                  <strong>Industrial &amp; Gas Turbine Parts</strong>
+                </div>
+                <div className="bd3-product-links">
+                  <Link href="/parts">View Parts →</Link>
+                  <Link href="/brands">Browse OEMs →</Link>
+                </div>
+              </div>
+            </div>
+
+            {relatedGuides.length > 0 && (
+              <div className="bd3-side-group">
+                <span className="bd3-side-label">Related Articles</span>
+                <div className="bd3-related-list">
+                  {relatedGuides.map((item) => (
+                    <Link href={`/blog/${item.slug}`} className="bd3-related-item" key={item.slug}>
+                      <strong>{item.title}</strong>
+                      <span>{getReadingTime(item.content)} min read</span>
+                    </Link>
                   ))}
-                </ol>
-              </nav>
+                </div>
+              </div>
             )}
 
-            <div className="blog-post-sidecard">
-              <span className="blog-post-sidecard-kicker">TurboIron Sourcing</span>
-              <h3>Need a quote for these components?</h3>
-              <p>Share OEM part numbers, equipment model and quantity to request quote-specific availability and lead-time details.</p>
-              <Link href="/parts" className="blog-post-sidebtn">Search Parts Catalogue <Icon name="arrow-right" size={15} /></Link>
-              <Link href="/contact" className="blog-post-sidelink">Contact Sales Team</Link>
+            <div className="bd3-card bd3-soft-card">
+              <h3>Stay ahead on sourcing</h3>
+              <p>Browse our full library of turbine identification and RFQ preparation guides.</p>
+              <Link href="/blog" className="bd3-blue-btn">
+                <Icon name="book-open" size={15} /> All Guides
+              </Link>
             </div>
+
+            <Link href="/contact" className="bd3-help-card">
+              <strong>Need help choosing?</strong>
+              <span>Talk with our Houston sourcing desk.</span>
+            </Link>
           </aside>
         </div>
-
-        {relatedGuides.length > 0 && (
-          <section className="section guide-related-section">
-            <div className="section-heading">
-              <div><span className="eyebrow">Related reading</span><h2>More procurement guides</h2><p>Continue with practical information for part identification and industrial sourcing enquiries.</p></div>
-              <Link href="/blog" className="text-link">All guides <Icon name="arrow-right" size={15} /></Link>
-            </div>
-            <div className="guide-grid">
-              {relatedGuides.map((item) => (
-                <Link className="guide-card guide-related-card" href={`/blog/${item.slug}`} key={item.slug}>
-                  <div className="guide-card-top"><span className="guide-card-mark"><span className="guide-card-category">{item.category}</span></span><Icon name="arrow-up-right" size={17} /></div>
-                  <div className="guide-card-copy"><h3>{item.title}</h3><p>{item.excerpt}</p><span className="guide-status">Read guide <Icon name="arrow-right" size={14} /></span></div>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-
-        <section className="section guide-faq-section">
-          <div className="section-heading"><div><span className="eyebrow">FAQs</span><h2>Questions about this guide</h2></div></div>
-          <FaqAccordion items={faqs} idPrefix="guide-faq" />
-        </section>
       </div>
     </div>
   );
