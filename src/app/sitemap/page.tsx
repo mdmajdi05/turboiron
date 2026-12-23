@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createPageMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
-import { getBrands, getCategories, getFooterSitemap, getGuides, getPlatforms, getSiteConfig } from "@/lib/data";
+import { getBrands, getCategories, getFooterSitemap, getGuides, getPlatforms, getSearchIndex, getSiteConfig } from "@/lib/data";
 import { Icon } from "@/components/ui/Icon";
 
 export const metadata: Metadata = createPageMetadata({
@@ -12,12 +12,13 @@ export const metadata: Metadata = createPageMetadata({
 });
 
 export default async function HtmlSitemapPage() {
-  const [sitemap, categories, brands, platforms, guides, site] = await Promise.all([
+  const [sitemap, categories, brands, platforms, guides, searchIndex, site] = await Promise.all([
     getFooterSitemap(),
     getCategories(),
     getBrands(),
     getPlatforms(),
     getGuides(),
+    getSearchIndex(),
     getSiteConfig(),
   ]);
 
@@ -36,13 +37,17 @@ export default async function HtmlSitemapPage() {
   const sortedCategories = [...categories].sort((a, b) => a.name.localeCompare(b.name));
   const sortedBrands = brands.filter((brand) => brand.count >= 3).sort((a, b) => a.name.localeCompare(b.name));
   const sortedPlatforms = platforms.filter((platform) => platform.partCount >= 3).sort((a, b) => a.name.localeCompare(b.name));
+  const sortedParts = searchIndex
+    .filter((part) => part.seoIndexable)
+    .sort((a, b) => (a.title || a.partNumber).localeCompare(b.title || b.partNumber));
 
   const totalLinks =
     mainPages.length +
     sortedCategories.length +
     sortedBrands.length +
     sortedPlatforms.length +
-    guides.length;
+    guides.length +
+    sortedParts.length;
 
   return (
     <div className="page-shell">
@@ -57,7 +62,7 @@ export default async function HtmlSitemapPage() {
           </div>
           <div className="tax-hero-stats">
             <div className="tax-stat-box"><strong>{totalLinks}</strong><span>Total HTML Links</span></div>
-            <div className="tax-stat-box"><strong>5</strong><span>Sections</span></div>
+            <div className="tax-stat-box"><strong>6</strong><span>Sections</span></div>
           </div>
         </header>
 
@@ -141,6 +146,23 @@ export default async function HtmlSitemapPage() {
                   <Link href={`/blog/${guide.slug}`}>
                     <span>{guide.title}</span>
                     <small>/blog/{guide.slug}</small>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="sitemap-page-card sitemap-page-card-wide">
+            <div className="sitemap-page-card-head">
+              <h2><Icon name="package" size={18} /> Parts &amp; Products</h2>
+              <span>{sortedParts.length}</span>
+            </div>
+            <ul className="sitemap-page-wide-list">
+              {sortedParts.map((part) => (
+                <li key={part.slug}>
+                  <Link href={`/parts/${part.slug}`}>
+                    <span>{part.title || part.partNumber}</span>
+                    <small>/parts/{part.slug}</small>
                   </Link>
                 </li>
               ))}

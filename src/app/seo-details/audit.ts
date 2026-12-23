@@ -1495,7 +1495,7 @@ function buildTechnicalPages(site: SiteConfig, faqGroups: Record<string, FAQ[]>)
         { label: "Rendering", value: "force-dynamic." },
         { label: "Validation", value: "Accepts numeric id with optional .xml; returns 404 for non-numeric or unknown chunk ids." },
         { label: "Chunk 0 inclusion rules", value: "Static navigation/footer URLs; brands with count >= 3; all categories; platforms with partCount >= 3; all guides (lastmod only when publishedAt is valid)." },
-        { label: "Product chunks", value: "All parts where seoIndexable === true, sliced in chunks of 10,000 URLs." },
+        { label: "Product chunks", value: "All parts where seoIndexable === true, sliced in chunks of 20,000 URLs." },
         { label: "Caching", value: "Cache-Control public, s-maxage=3600, stale-while-revalidate=86400." },
       ],
       sections: [{ name: "XML output", detail: "renderUrlset() escapes loc and optional lastmod into the sitemaps.org 0.9 schema." }],

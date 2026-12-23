@@ -86,7 +86,7 @@ const sitemapHelper = await readSource("src/lib/sitemap.ts");
 const sitemapIndex = await readSource("src/app/sitemap-index.xml/route.ts");
 const chunkSizeMatch = sitemapHelper.match(/SITEMAP_CHUNK\s*=\s*(\d[\d_]*)/);
 const chunkSize = chunkSizeMatch ? Number(chunkSizeMatch[1].replace(/_/g, "")) : 0;
-if (chunkSize !== 10000) errors.push("Sitemap product chunks must contain 10,000 URLs");
+if (chunkSize !== 20000) errors.push("Sitemap product chunks must contain 20,000 URLs");
 if (chunkSize > 50000) errors.push("Sitemap segment size should remain below Google's 50,000 URL limit");
 if (!sitemapIndex.includes("generateSitemaps")) errors.push("Sitemap index route must reference the dynamic sitemap segments");
 if (!sitemap.includes("routesForChunk") || !sitemapHelper.includes("seoIndexable") || !sitemapHelper.includes("partCount >= 3") || !sitemapHelper.includes("count >= 3")) errors.push("Sitemap must exclude thin product, brand and platform pages");

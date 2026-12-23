@@ -10,8 +10,8 @@ import {
   getSiteConfig,
 } from "@/lib/data";
 
-/** Keep product sitemap chunks at 10,000 URLs, below the 50,000-URL protocol limit. */
-export const SITEMAP_CHUNK = 10_000;
+/** Keep product sitemap chunks at 20,000 URLs, below the 50,000-URL protocol limit. */
+export const SITEMAP_CHUNK = 20_000;
 
 export type SitemapEntry = { loc: string; lastmod?: string };
 
@@ -30,6 +30,7 @@ async function loadSitemapSource() {
   const staticHrefs = [
     ...new Set([
       "/",
+      "/sitemap",
       ...navigation.map((item) => item.href),
       ...footer.company.map((item) => item.href),
       ...footer.catalogue.map((item) => item.href),

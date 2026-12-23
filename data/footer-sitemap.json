@@ -53,6 +53,10 @@
   "brandsLimit": 6,
   "indexablePages": [
     {
+      "label": "HTML Sitemap",
+      "href": "/sitemap"
+    },
+    {
       "label": "Services",
       "href": "/services"
     },

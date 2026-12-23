@@ -84,14 +84,14 @@ const checks = [
   ["route metadata exports", routeErrors.length === 0],
   ["unique dynamic title templates", duplicateTitles.length === 0],
   ["shared sitemap helper excludes thin part/brand/platform pages", sitemapHelper.includes("seoIndexable") && sitemapHelper.includes("partCount >= 3") && sitemapHelper.includes("count >= 3")],
-  ["product sitemap chunks are 10,000 URLs and at most 50,000", sitemapChunkSize === 10000 && sitemapChunkSize <= 50000],
+  ["product sitemap chunks are 20,000 URLs and at most 50,000", sitemapChunkSize === 20000 && sitemapChunkSize <= 50000],
   ["Next.js sitemap route uses shared chunk generation", sitemapSource.includes("routesForChunk") && sitemapSource.includes("generateSitemaps")],
   ["sitemap index and segments use the same cache policy", sitemapIndexSource.includes(sitemapCachePolicy) && sitemapSegmentsSource.includes(sitemapCachePolicy)],
   ["robots.txt advertises the XML sitemap index", robotsSource.includes('sitemap: `${domain}/sitemap-index.xml`')],
   ["robots blocks API routes", robotsSource.includes("/api/")],
   ["llms overview has verified contact and curated public links", ["salesEmail", "generalEmail", "whatsappUrl", "indexableBrands.map", "indexablePlatforms.map"].every((term) => llmsSource.includes(term))],
   ["llms overview includes the public FAQ answers", llmsSource.includes('getFAQs("faqPage")') && Array.isArray(faqs.faqPage) && faqs.faqPage.length >= 10],
-  ["product chunks cover all indexable parts", /indexableParts\s*\.slice\(start,\s*start\s*\+\s*SITEMAP_CHUNK\)/.test(sitemapHelper) && sitemapChunkCount === Math.max(1, Math.ceil(indexableParts.length / 10000))],
+  ["product chunks cover all indexable parts", /indexableParts\s*\.slice\(start,\s*start\s*\+\s*SITEMAP_CHUNK\)/.test(sitemapHelper) && sitemapChunkCount === Math.max(1, Math.ceil(indexableParts.length / 20000))],
 ];
 
 console.log("TURBOIRON SEO AUDIT (LOCAL SOURCE + DATA REVIEW)");

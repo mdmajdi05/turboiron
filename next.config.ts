@@ -5,6 +5,15 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
   reactStrictMode: true,
+  async redirects() {
+    return [
+      {
+        source: "/siemap.xml",
+        destination: "/sitemap",
+        permanent: true,
+      },
+    ];
+  },
   serverExternalPackages: ["nodemailer"],
   experimental: {
     optimizePackageImports: [],
