@@ -132,7 +132,7 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
     ? {
         "@context": "https://schema.org",
         "@type": "HowTo",
-        name: `How to prepare an RFQ: ${guide.title}`,
+        name: `How to prepare a quote request: ${guide.title}`,
         step: guide.howToSteps.map((step, index) => ({ "@type": "HowToStep", position: index + 1, name: step.name, text: step.text })),
       }
     : null;
@@ -150,6 +150,35 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
           </Link>
           <Breadcrumbs siteDomain={site.domain} items={[{ label: "Home", href: "/" }, { label: "Blog", href: "/blog" }, { label: guide.title }]} />
         </div>
+
+        <header className="bd3-hero">
+          <div className="bd3-hero-copy">
+            <span className="bd3-cat-pill">{guide.category}</span>
+            <h1>{guide.title}</h1>
+            <div className="bd3-meta">
+              <span><Icon name="building-2" size={14} /> TurboIron Technical Team</span>
+              <span>
+                <Icon name="clock" size={14} />
+                {guide.publishedAt && !Number.isNaN(Date.parse(guide.publishedAt))
+                  ? `${guide.publishedAt} · ${readingTime} min read`
+                  : `${readingTime} min read`}
+              </span>
+              <span><Icon name="book-open" size={14} /> Procurement reference</span>
+            </div>
+          </div>
+          <div className="bd3-hero-art" aria-hidden="true">
+            <span className="bd3-hero-orbit" />
+            <div className="bd3-hero-art-top">
+              <span>TECHNICAL BRIEFING</span>
+              <span>{readingTime} MIN READ</span>
+            </div>
+            <div className="bd3-hero-emblem"><CardEmblem name="file-text" size={72} /></div>
+            <div className="bd3-hero-art-bottom">
+              <span>{guide.category}</span>
+              <span>TI / GUIDE</span>
+            </div>
+          </div>
+        </header>
 
         <div className="bd3-grid">
           {/* Left Sticky Share Rail */}
@@ -206,19 +235,6 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
 
           {/* Center Editorial Article */}
           <article className="bd3-article">
-            <span className="bd3-cat-pill">{guide.category}</span>
-            <h1>{guide.title}</h1>
-
-            <div className="bd3-meta">
-              <span><Icon name="building-2" size={14} /> TurboIron Technical Team</span>
-              <span>
-                <Icon name="clock" size={14} />
-                {guide.publishedAt && !Number.isNaN(Date.parse(guide.publishedAt))
-                  ? `${guide.publishedAt} · ${readingTime} min read`
-                  : `${readingTime} min read`}
-              </span>
-            </div>
-
             <section className="bd3-quick-answer">
               <h2>{guide.title} at a Glance: Quick Answer</h2>
               <p>{quickAnswer}</p>
@@ -243,9 +259,9 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
               <section className="bd3-howto">
                 <h2>How to prepare your quote request</h2>
                 <ol>
-                  {guide.howToSteps.map((step, index) => (
+                  {guide.howToSteps.map((step) => (
                     <li key={step.name}>
-                      <strong>{index + 1}. {step.name}:</strong> {step.text}
+                      <strong>{step.name}:</strong> {step.text}
                     </li>
                   ))}
                 </ol>
@@ -290,20 +306,6 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
               </div>
             </div>
 
-            {relatedGuides.length > 0 && (
-              <div className="bd3-side-group">
-                <span className="bd3-side-label">Related Articles</span>
-                <div className="bd3-related-list">
-                  {relatedGuides.map((item) => (
-                    <Link href={`/blog/${item.slug}`} className="bd3-related-item" key={item.slug}>
-                      <strong>{item.title}</strong>
-                      <span>{getReadingTime(item.content)} min read</span>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-
             <div className="bd3-card bd3-soft-card">
               <h3>Stay ahead on sourcing</h3>
               <p>Browse our full library of turbine identification and RFQ preparation guides.</p>
@@ -318,6 +320,32 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
             </Link>
           </aside>
         </div>
+
+        {relatedGuides.length > 0 && (
+          <section className="bd3-more" aria-labelledby="related-guides-heading">
+            <div className="bd3-more-head">
+              <span className="eyebrow">Continue reading</span>
+              <h2 id="related-guides-heading">Related technical guides</h2>
+            </div>
+            <div className="bd3-more-grid">
+              {relatedGuides.map((item, index) => (
+                <Link href={`/blog/${item.slug}`} className="bd3-more-card" key={item.slug}>
+                  <div className="bd3-more-art" aria-hidden="true">
+                    <span>{String(index + 1).padStart(2, "0")}</span>
+                    <CardEmblem name="file-text" size={40} />
+                  </div>
+                  <span className="blog-cat-badge">{item.category}</span>
+                  <h3>{item.title}</h3>
+                  <p>{item.excerpt}</p>
+                  <div className="bd3-more-foot">
+                    <span>{getReadingTime(item.content)} min read</span>
+                    <span className="blog-guide-link">Read guide <Icon name="arrow-right" size={14} /></span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );

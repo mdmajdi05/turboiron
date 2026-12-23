@@ -34,10 +34,6 @@ export default async function BrandsPage() {
             <h1>Find parts by manufacturer</h1>
             <p>Choose a manufacturer to review its component references. Use the part number and equipment details when requesting a quotation.</p>
           </div>
-          <div className="tax-hero-stats">
-            <div className="tax-stat-box"><strong>100+</strong><span>OEM Brands</span></div>
-            <div className="tax-stat-box"><strong>50M+</strong><span>Products</span></div>
-          </div>
         </header>
         <BrandDirectory groups={groups}/>
         <PageFaqs items={faqs} title="Questions about manufacturers" id="brands-faq"/>

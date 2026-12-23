@@ -8,7 +8,7 @@ type PageMetadataInput = {
   openGraphType?: "website" | "article";
 };
 
-function cleanText(value: string, maximum: number) {
+export function cleanText(value: string, maximum: number) {
   const normalized = value.replace(/\s+/g, " ").trim();
   if (normalized.length <= maximum) return normalized;
   const clipped = normalized.slice(0, maximum - 1);

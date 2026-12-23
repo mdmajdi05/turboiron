@@ -4,6 +4,7 @@ import { FaqAccordion } from "@/components/seo/FaqAccordion";
 import { GetInTouchForm } from "@/components/contact/GetInTouchForm";
 import { Icon } from "@/components/ui/Icon";
 import { CardEmblem } from "@/components/ui/CardEmblem";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { JsonLd } from "@/components/seo/JsonLd";
 import type { Brand, BrandGroup, Category, FAQ, Guide, HomeContent, ServiceItem, SiteConfig } from "@/types";
 import { QuoteButton } from "@/components/enquiry/QuoteButton";
@@ -18,8 +19,6 @@ type HomePageProps = {
   homeContent: HomeContent;
   site: SiteConfig;
 };
-
-const CATALOGUE_PRODUCTS_LABEL = "50M+";
 
 const INDUSTRY_SECTORS = [
   {
@@ -52,13 +51,6 @@ const INDUSTRY_SECTORS = [
   },
 ];
 
-function brandInitials(name: string): string {
-  const words = name.replace(/[^a-zA-Z0-9\s]/g, " ").trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return "TI";
-  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
-  return (words[0][0] + words[1][0]).toUpperCase();
-}
-
 export function HomePage({ categories, groups, brands, services, guides, faqs, homeContent, site }: HomePageProps) {
   const primaryCategories = categories.filter((category) => category.isPrimary).sort((a, b) => a.name.localeCompare(b.name));
   const featuredGuides = guides.slice(0, 3);
@@ -87,8 +79,11 @@ export function HomePage({ categories, groups, brands, services, guides, faqs, h
       <section className="hero">
         <div className="container hero-grid">
           <div className="hero-copy">
-            <div className="eyebrow">Gas turbine and industrial spare-parts sourcing</div>
-            <h1>Industrial spare parts, sourced around your exact requirement</h1>
+            <div className="hero-identity">
+              <div className="eyebrow">Gas turbine and industrial spare-parts sourcing</div>
+              <span className="hero-signal"><span className="hero-signal-dot" aria-hidden="true" /> OEM · NSN · CAGE references</span>
+            </div>
+            <h1>Industrial spare parts, sourced around your <span className="hero-title-accent">exact requirement</span></h1>
             <p className="hero-lede">
               Find turbine and industrial components by OEM part number, manufacturer or equipment reference.
               Send your requirement to the TurboIron team for a quote.
@@ -105,10 +100,32 @@ export function HomePage({ categories, groups, brands, services, guides, faqs, h
               <Icon name="shield-check" size={17} />
               Part fitment, condition and commercial details are confirmed by quote.
             </div>
+            <div className="hero-trust-row" aria-label="Sourcing capabilities">
+              <span><Icon name="search" size={14} /> Part-number &amp; NSN search</span>
+              <span><Icon name="clipboard" size={14} /> Multi-OEM RFQ support</span>
+              <span><Icon name="shield-check" size={14} /> Quote-confirmed terms</span>
+            </div>
+            <div className="hero-quick-links" aria-label="Explore the catalogue">
+              <span className="hero-quick-label">Explore</span>
+              <Link href="/categories">Categories</Link>
+              <Link href="/brands">Brands</Link>
+              <Link href="/platforms">Platforms</Link>
+              <Link href="/blog">Guides</Link>
+            </div>
           </div>
 
           <div className="hero-visual" aria-label="Technical turbine cross-section illustration">
+            <span className="hero-visual-ring" aria-hidden="true" />
+            <span className="hero-visual-ring hero-visual-ring-outer" aria-hidden="true" />
+            <span className="hero-visual-beam" aria-hidden="true" />
             <div className="hero-visual-grid" />
+            <div className="hero-visual-chip" aria-hidden="true">
+              <span className="hero-visual-chip-dot" />
+              <span>
+                <strong>Assembly overview</strong>
+                <small>Illustrative technical drawing</small>
+              </span>
+            </div>
             <span className="hero-drawing-label top">Gas turbine assembly</span>
             <span className="hero-drawing-index">TI / 001</span>
             <svg className="turbine-diagram" viewBox="0 0 620 420" role="img" aria-label="Illustrative gas turbine rotor and blade stages">
@@ -172,7 +189,10 @@ export function HomePage({ categories, groups, brands, services, guides, faqs, h
       <section className="brand-marquee-section" aria-labelledby="brand-marquee-heading">
         <div className="container">
           <div className="brand-marquee-heading-row">
-            <h2 id="brand-marquee-heading">Manufacturer references</h2>
+            <div className="brand-marquee-heading-copy">
+              <h2 id="brand-marquee-heading">Manufacturer references</h2>
+              <p className="brand-marquee-sub">OEM and industrial manufacturers across turbine, control and plant equipment.</p>
+            </div>
             <Link className="text-link" href="/brands">
               Explore brands <Icon name="arrow-right" size={15} />
             </Link>
@@ -187,9 +207,7 @@ export function HomePage({ categories, groups, brands, services, guides, faqs, h
                   tabIndex={index >= brands.length ? -1 : 0}
                   aria-hidden={index >= brands.length ? true : undefined}
                 >
-                  <span className="brand-logo" aria-label={brand.name}>
-                    <Icon name={brand.icon || "turbine"} size={20} />
-                  </span>
+                  <BrandMark name={brand.name} logo={brand.logo} size={36} className="brand-marquee-logo" />
                   <span className="brand-marquee-meta">
                     <strong>{brand.name}</strong>
                     <small>{brand.group || "OEM Reference"}</small>
@@ -392,9 +410,7 @@ export function HomePage({ categories, groups, brands, services, guides, faqs, h
                 {group.brands.map((brand) => (
                   <Link href={`/brands/${brand.slug}`} key={brand.slug}>
                     <span className="brand-wordmark-name">
-                      <span className="brand-monogram brand-monogram-sm" aria-hidden="true">
-                        {brandInitials(brand.name)}
-                      </span>
+                      <BrandMark name={brand.name} logo={brand.logo} size={26} className="brand-wordmark-logo" />
                       <strong>{brand.name}</strong>
                     </span>
                     <Icon name="arrow-up-right" size={15} />

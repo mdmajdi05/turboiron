@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import type { BrandGroup } from "@/types";
 import { Icon } from "@/components/ui/Icon";
 import { CardEmblem } from "@/components/ui/CardEmblem";
+import { BrandMark } from "@/components/ui/BrandMark";
 
 export function BrandDirectory({ groups }: { groups: BrandGroup[] }) {
   const [query, setQuery] = useState("");
@@ -46,8 +47,11 @@ export function BrandDirectory({ groups }: { groups: BrandGroup[] }) {
               <div className="brand-directory-list">
                 {group.brands.map((brand) => (
                   <Link className="brand-directory-row" href={`/brands/${brand.slug}`} key={brand.slug} prefetch={false}>
-                    <strong>{brand.name}</strong>
-                    <span>View parts</span>
+                    <span className="brand-directory-identity">
+                      <BrandMark name={brand.name} logo={brand.logo} size={28} className="brand-directory-logo" />
+                      <strong>{brand.name}</strong>
+                    </span>
+                    <span className="brand-directory-action">View parts</span>
                     <Icon name="arrow-right" size={16} strokeWidth={1.5}/>
                   </Link>
                 ))}

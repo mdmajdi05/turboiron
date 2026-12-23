@@ -39,17 +39,24 @@ export default async function BlogPage() {
         <header className="blog-hero-redesign">
           <div className="blog-hero-copy">
             <span className="eyebrow">Knowledge centre</span>
-            <h1>Industrial procurement &amp; technical guides</h1>
+            <h1>Industrial procurement &amp; <span className="blog-title-accent">technical guides</span></h1>
             <p>Clear, practical guidance for identifying components, preparing quotation requests and coordinating industrial spare-parts requirements.</p>
-          </div>
-          <div className="blog-hero-stats">
-            <div className="blog-stat-pill">
-              <strong>Procurement</strong>
-              <span>Technical Guides</span>
+            <div className="blog-hero-topics" aria-label="Guide topics">
+              <span><Icon name="scan-search" size={14} /> Part identification</span>
+              <span><Icon name="clipboard" size={14} /> RFQ preparation</span>
+              <span><Icon name="shield-check" size={14} /> Maintenance planning</span>
             </div>
-            <div className="blog-stat-pill">
-              <strong>OEM &amp; Field</strong>
-              <span>Verified Specs</span>
+          </div>
+          <div className="blog-hero-visual" aria-hidden="true">
+            <span className="blog-hero-orbit" />
+            <div className="blog-hero-visual-top">
+              <span>TI / KNOWLEDGE BASE</span>
+              <span>FIELD NOTES</span>
+            </div>
+            <div className="blog-hero-emblem"><CardEmblem name="book-open" size={76} /></div>
+            <div className="blog-hero-visual-bottom">
+              <span>Procurement briefings</span>
+              <span>Reference library</span>
             </div>
           </div>
         </header>
@@ -92,15 +99,20 @@ export default async function BlogPage() {
                   <div className="blog-cards-3col">
                     {rest.map((guide, idx) => (
                       <Link className="blog-card-clean" href={`/blog/${guide.slug}`} key={guide.slug}>
+                        <div className="blog-card-art" aria-hidden="true">
+                          <span className="blog-card-art-index">{String(idx + 2).padStart(2, "0")}</span>
+                          <CardEmblem name="file-text" size={44} />
+                          <span className="blog-card-art-rule" />
+                        </div>
                         <div className="blog-card-top">
                           <span className="blog-cat-badge">{guide.category}</span>
-                          <span className="blog-card-num">{String(idx + 2).padStart(2, "0")}</span>
+                          <span className="blog-read-time">{getReadingTime(guide.content)} min read</span>
                         </div>
                         <h3>{guide.title}</h3>
                         <p>{guide.excerpt}</p>
                         <div className="blog-card-foot">
-                          <span className="blog-read-time">{getReadingTime(guide.content)} min read</span>
-                          <span className="guide-status blog-guide-link">Read <Icon name="arrow-right" size={14} /></span>
+                          <span className="guide-status blog-guide-link">Read guide <Icon name="arrow-right" size={14} /></span>
+                          <span className="blog-card-arrow"><Icon name="arrow-up-right" size={15} /></span>
                         </div>
                       </Link>
                     ))}

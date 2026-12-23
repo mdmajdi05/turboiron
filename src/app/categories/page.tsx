@@ -23,10 +23,6 @@ export default async function CategoriesPage() {
             <h1>Parts categories</h1>
             <p>Browse component groups for gas turbine systems, plant equipment, controls, instrumentation and mechanical assemblies.</p>
           </div>
-          <div className="tax-hero-stats">
-            <div className="tax-stat-box"><strong>50M+</strong><span>Products</span></div>
-            <div className="tax-stat-box"><strong>100+</strong><span>OEM Brands</span></div>
-          </div>
         </header>
         <div className="directory-grid directory-grid-polished">
           {categories.sort((a,b) => Number(b.isPrimary)-Number(a.isPrimary) || a.name.localeCompare(b.name)).map((category) => (

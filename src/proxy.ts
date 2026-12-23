@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { randomBytes, timingSafeEqual } from "node:crypto";
+import { timingSafeEqual } from "node:crypto";
 
 function safeEqual(a: string, b: string): boolean {
   const bufA = Buffer.from(a);
@@ -34,16 +34,23 @@ export function proxy(request:NextRequest){
       },
     });
   }
-  const nonce=randomBytes(16).toString("base64");
   const isDev=process.env.NODE_ENV!=="production";
-  const scriptSrc=["'self'",`'nonce-${nonce}'` ,"'strict-dynamic'", "https://challenges.cloudflare.com", ...(isDev?["'unsafe-eval'"]:[])].join(" ");
+  /*
+   * Statically prerendered pages are served from the build cache, so a
+   * per-request nonce can never be attached to their inline scripts and the
+   * browser would block every script (leaving the loading splash on screen).
+   * Inline scripts therefore have to be allowed, while the rest of the policy
+   * stays restrictive.
+   */
+  const scriptSrc=["'self'","'unsafe-inline'","https://challenges.cloudflare.com","https://www.googletagmanager.com","https://www.google-analytics.com","https://*.clarity.ms", ...(isDev?["'unsafe-eval'"]:[])].join(" ");
+  const connectSrc=["'self'","https://challenges.cloudflare.com","https://www.googletagmanager.com","https://www.google-analytics.com","https://*.google-analytics.com","https://*.clarity.ms"].join(" ");
   const csp=[
     "default-src 'self'",
     `script-src ${scriptSrc}`,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data: https://fonts.gstatic.com",
-    "connect-src 'self' https://challenges.cloudflare.com",
+    `connect-src ${connectSrc}`,
     "frame-src https://challenges.cloudflare.com",
     "frame-ancestors 'none'",
     "object-src 'none'",
@@ -52,7 +59,6 @@ export function proxy(request:NextRequest){
     "upgrade-insecure-requests",
   ].join("; ");
   const requestHeaders=new Headers(request.headers);
-  requestHeaders.set("x-nonce",nonce);
   requestHeaders.set("Content-Security-Policy",csp);
   const response=NextResponse.next({request:{headers:requestHeaders}});
   response.headers.set("Content-Security-Policy",csp);
