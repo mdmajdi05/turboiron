@@ -25,7 +25,8 @@ ENV PORT=3000
 
 RUN addgroup -S -g 1001 nodegroup && adduser -S -u 1001 -G nodegroup nextjs
 
-# Runtime data is read from public/data by src/lib/data.ts; public/ is copied here.
+# Runtime data is read from data/ by src/lib/data.ts.
+COPY --from=builder --chown=nextjs:nodegroup /app/data ./data
 COPY --from=builder --chown=nextjs:nodegroup /app/public ./public
 COPY --from=builder --chown=nextjs:nodegroup /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodegroup /app/.next/static ./.next/static

@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Suspense } from "react";
 import { Archivo, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { BrandLoading } from "@/components/layout/BrandLoading";
 import { QuoteProvider } from "@/components/enquiry/QuoteProvider";
 import { ContactAssistantDock } from "@/components/chat/ContactAssistantDock";
 import { getNavigation, getSiteConfig, getChatQuickActions, getFooterSitemap, getCategories } from "@/lib/data";
@@ -140,9 +138,7 @@ t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
 y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 })(window, document, "clarity", "script", "${CLARITY_ID}");`}
         </Script>
-        <Suspense fallback={<BrandLoading />}>
-          <SiteShell>{children}</SiteShell>
-        </Suspense>
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );
