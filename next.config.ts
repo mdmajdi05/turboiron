@@ -9,7 +9,12 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/siemap.xml",
-        destination: "/sitemap",
+        destination: "/sitemap.xml",
+        permanent: true,
+      },
+      {
+        source: "/sitemap-index.xml",
+        destination: "/sitemap.xml",
         permanent: true,
       },
     ];

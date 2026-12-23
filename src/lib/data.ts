@@ -152,7 +152,7 @@ export async function getLlmsContent(): Promise<string> {
     `- About: ${site.domain}/about`,
     `- FAQs: ${site.domain}/faq`,
     `- Contact: ${site.domain}/contact`,
-    `- XML sitemap index: ${site.domain}/sitemap-index.xml`,
+    `- XML sitemap index: ${site.domain}/sitemap.xml`,
   ];
   const indexableBrands = brands.filter((brand) => brand.count >= 3);
   const indexablePlatforms = platforms.filter((platform) => platform.partCount >= 3);

@@ -123,7 +123,7 @@ npm run data:validate
 - `/platforms` and `/platforms/[slug]` — equipment platforms
 - `/blog` and `/blog/[slug]` — technical guides
 - `/about`, `/services`, `/contact`, and `/faq` — company and support pages
-- `/sitemap` and `/sitemap-index.xml` — HTML and XML sitemaps
+- `/sitemap` and `/sitemap.xml` — HTML and XML sitemaps
 
 API handlers are in `src/app/api/`. They cover parts, search, contact, enquiries,
 chat, form tokens, and health checks.

@@ -81,15 +81,14 @@ if (!robots.includes("/api/")) errors.push("robots.ts must disallow API routes")
 for (const bot of ["GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot", "Google-Extended"]) {
   if (!robots.includes(bot)) errors.push(`robots.ts is missing ${bot}`);
 }
-const sitemap = await readSource("src/app/sitemap.ts");
 const sitemapHelper = await readSource("src/lib/sitemap.ts");
-const sitemapIndex = await readSource("src/app/sitemap-index.xml/route.ts");
+const sitemapIndex = await readSource("src/app/sitemap.xml/route.ts");
 const chunkSizeMatch = sitemapHelper.match(/SITEMAP_CHUNK\s*=\s*(\d[\d_]*)/);
 const chunkSize = chunkSizeMatch ? Number(chunkSizeMatch[1].replace(/_/g, "")) : 0;
 if (chunkSize !== 20000) errors.push("Sitemap product chunks must contain 20,000 URLs");
 if (chunkSize > 50000) errors.push("Sitemap segment size should remain below Google's 50,000 URL limit");
-if (!sitemapIndex.includes("generateSitemaps")) errors.push("Sitemap index route must reference the dynamic sitemap segments");
-if (!sitemap.includes("routesForChunk") || !sitemapHelper.includes("seoIndexable") || !sitemapHelper.includes("partCount >= 3") || !sitemapHelper.includes("count >= 3")) errors.push("Sitemap must exclude thin product, brand and platform pages");
+if (!sitemapIndex.includes("indexXml")) errors.push("Sitemap XML route must render the XML sitemap index");
+if (!sitemapHelper.includes("routesForChunk") || !sitemapHelper.includes("seoIndexable") || !sitemapHelper.includes("partCount >= 3") || !sitemapHelper.includes("count >= 3")) errors.push("Sitemap must exclude thin product, brand and platform pages");
 if (sitemapHelper.includes("lastModified:item.updatedAt") || sitemapHelper.includes("lastModified: item.updatedAt")) errors.push("Sitemap must not use unverified catalogue import timestamps as lastmod");
 
 const schemaFiles = {

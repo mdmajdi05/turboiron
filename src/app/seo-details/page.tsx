@@ -127,7 +127,7 @@ export default async function SeoDetailsPage() {
           <nav className="seo-header__links" aria-label="SEO discovery endpoints">
             <a href="#page-explorer">Page explorer</a>
             <a href="#technical-reference">Technical reference</a>
-            <Link href="/sitemap-index.xml">XML sitemap index</Link>
+            <Link href="/sitemap.xml">XML sitemap index</Link>
             <Link href="/robots.txt">robots.txt</Link>
             <Link href="/llms.txt">llms.txt</Link>
             <Link href="/sitemap">HTML sitemap</Link>
@@ -181,7 +181,7 @@ export default async function SeoDetailsPage() {
 
             <Panel index="03" title="XML sitemap chunking" hint={`${overview.sitemapChunks.length} files · ${number(overview.sitemapUrlCount)} URLs`}>
               <p>
-                Sitemap index: <Link href="/sitemap-index.xml">{domain}/sitemap-index.xml</Link>. Product chunk size is fixed at{" "}
+                Sitemap index: <Link href="/sitemap.xml">{domain}/sitemap.xml</Link>. Product chunk size is fixed at{" "}
                 {number(overview.sitemapChunkSize)} URLs, below the 50,000-URL protocol limit. Chunk 0 contains non-product URLs; chunks 1 onward
                 contain indexable part URLs.
               </p>
@@ -239,7 +239,7 @@ export default async function SeoDetailsPage() {
                   </tr>
                   <tr>
                     <td>Sitemap</td>
-                    <td colSpan={2}>{domain}/sitemap-index.xml</td>
+                    <td colSpan={2}>{domain}/sitemap.xml</td>
                   </tr>
                 </tbody>
               </Table>

@@ -70,9 +70,9 @@ for (const filename of (await fs.readdir(shardDirectory)).filter((name) => name.
   }
 }
 const guidesWithDates = guides.filter((item) => item.publishedAt && !Number.isNaN(Date.parse(item.publishedAt))).length;
-const sitemapSource = await source("src/app/sitemap.ts");
+const sitemapSource = await source("src/app/sitemap.xml/route.ts");
 const sitemapHelper = await source("src/lib/sitemap.ts");
-const sitemapIndexSource = await source("src/app/sitemap-index.xml/route.ts");
+const sitemapIndexSource = await source("src/app/sitemap.xml/route.ts");
 const sitemapSegmentsSource = await source("src/app/sitemaps/[id]/route.ts");
 const robotsSource = await source("src/app/robots.ts");
 const llmsSource = await source("src/lib/data.ts");
@@ -85,9 +85,9 @@ const checks = [
   ["unique dynamic title templates", duplicateTitles.length === 0],
   ["shared sitemap helper excludes thin part/brand/platform pages", sitemapHelper.includes("seoIndexable") && sitemapHelper.includes("partCount >= 3") && sitemapHelper.includes("count >= 3")],
   ["product sitemap chunks are 20,000 URLs and at most 50,000", sitemapChunkSize === 20000 && sitemapChunkSize <= 50000],
-  ["Next.js sitemap route uses shared chunk generation", sitemapSource.includes("routesForChunk") && sitemapSource.includes("generateSitemaps")],
+  ["XML sitemap route uses the shared sitemap index", sitemapSource.includes("indexXml")],
   ["sitemap index and segments use the same cache policy", sitemapIndexSource.includes(sitemapCachePolicy) && sitemapSegmentsSource.includes(sitemapCachePolicy)],
-  ["robots.txt advertises the XML sitemap index", robotsSource.includes('sitemap: `${domain}/sitemap-index.xml`')],
+  ["robots.txt advertises the XML sitemap index", robotsSource.includes('sitemap: `${domain}/sitemap.xml`')],
   ["robots blocks API routes", robotsSource.includes("/api/")],
   ["llms overview has verified contact and curated public links", ["salesEmail", "generalEmail", "whatsappUrl", "indexableBrands.map", "indexablePlatforms.map"].every((term) => llmsSource.includes(term))],
   ["llms overview includes the public FAQ answers", llmsSource.includes('getFAQs("faqPage")') && Array.isArray(faqs.faqPage) && faqs.faqPage.length >= 10],

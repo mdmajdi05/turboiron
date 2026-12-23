@@ -3,7 +3,6 @@ import { indexXml } from "@/lib/sitemap";
 export const revalidate = 3600;
 
 export async function GET() {
-  // indexXml() delegates to generateSitemaps() in @/lib/sitemap
   const xml = await indexXml();
   return new Response(xml, {
     headers: {

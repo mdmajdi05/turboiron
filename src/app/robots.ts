@@ -35,7 +35,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
         disallow: privatePaths,
       },
     ],
-    sitemap: `${domain}/sitemap-index.xml`,
+    sitemap: `${domain}/sitemap.xml`,
     host: domain,
   };
 }
