@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const data = path.join(root, "public", "data");
+const data = path.join(root, "data");
 const partsDir = path.join(data, "parts");
 const index = JSON.parse(await fs.readFile(path.join(data, "search-index.json"), "utf8"));
 const shardFiles = (await fs.readdir(partsDir)).filter((name) => /^part-\d{3}\.json$/.test(name)).sort();

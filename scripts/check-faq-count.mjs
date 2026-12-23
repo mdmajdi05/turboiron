@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const data = JSON.parse(await fs.readFile(path.join(root, "public/data/faqs.json"), "utf8"));
+const data = JSON.parse(await fs.readFile(path.join(root, "data/faqs.json"), "utf8"));
 const errors = [];
 for (const [pageType, items] of Object.entries(data)) {
   if (!Array.isArray(items)) errors.push(`${pageType} FAQ group must be an array`);

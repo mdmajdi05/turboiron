@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const DATA = path.join(ROOT, "public", "data");
+const DATA = path.join(ROOT, "data");
 const PARTS_DIR = path.join(DATA, "parts");
 const SHARD_SIZE = 500;
 const SOURCE_PART_FILES = ["products.json", "legacy-catalog.json"];

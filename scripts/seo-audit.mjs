@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const dataDir = path.join(root, "public", "data");
+const dataDir = path.join(root, "data");
 const read = async (name) => JSON.parse(await fs.readFile(path.join(dataDir, name), "utf8"));
 const source = async (name) => fs.readFile(path.join(root, name), "utf8");
 const [site, searchIndex, brands, categories, platforms, guides, faqs, navigation, footer] = await Promise.all([
@@ -88,7 +88,7 @@ const checks = [
   ["Next.js sitemap route uses shared chunk generation", sitemapSource.includes("routesForChunk") && sitemapSource.includes("generateSitemaps")],
   ["sitemap index and segments use the same cache policy", sitemapIndexSource.includes(sitemapCachePolicy) && sitemapSegmentsSource.includes(sitemapCachePolicy)],
   ["robots.txt advertises the XML sitemap index", robotsSource.includes('sitemap: `${domain}/sitemap-index.xml`')],
-  ["robots blocks API routes and raw catalogue JSON", robotsSource.includes("/api/") && robotsSource.includes("/data/")],
+  ["robots blocks API routes", robotsSource.includes("/api/")],
   ["llms overview has verified contact and curated public links", ["salesEmail", "generalEmail", "whatsappUrl", "indexableBrands.map", "indexablePlatforms.map"].every((term) => llmsSource.includes(term))],
   ["llms overview includes the public FAQ answers", llmsSource.includes('getFAQs("faqPage")') && Array.isArray(faqs.faqPage) && faqs.faqPage.length >= 10],
   ["product chunks cover all indexable parts", /indexableParts\s*\.slice\(start,\s*start\s*\+\s*SITEMAP_CHUNK\)/.test(sitemapHelper) && sitemapChunkCount === Math.max(1, Math.ceil(indexableParts.length / 10000))],

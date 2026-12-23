@@ -3,7 +3,7 @@ import { createReadStream } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const dataDir = path.join(root, "public", "data");
+const dataDir = path.join(root, "data");
 const readPublic = async (name) => JSON.parse(await fs.readFile(path.join(dataDir, name), "utf8"));
 async function* streamJsonArray(filePath) {
   const stream = createReadStream(filePath, { encoding: "utf8", highWaterMark: 1024 * 1024 });
@@ -57,12 +57,12 @@ async function validateIconFields(filePath, label) {
   visit(value);
 }
 try {
-  await fs.access(path.join(root, "data"));
-  errors.push("Duplicate data directory found outside public/data");
+  await fs.access(path.join(root, "public", "data"));
+  errors.push("Data directory must be at the project root: data/");
 } catch {}
 const requiredDataFiles = ["products.json", "legacy-catalog.json", "brands.json", "categories.json", "nav.json", "faqs.json", "guides.json", "featured.json", "search-index.json", "platforms.json", "navigation.json", "site.json", "site-content.json"];
 for (const required of requiredDataFiles) {
-  try { await fs.access(path.join(dataDir, required)); } catch { errors.push(`Missing public/data/${required}`); }
+  try { await fs.access(path.join(dataDir, required)); } catch { errors.push(`Missing data/${required}`); }
 }
 const llmsRoute = await fs.readFile(path.join(root, "src", "app", "llms.txt", "route.ts"), "utf8").catch(() => "");
 const dataLoader = await fs.readFile(path.join(root, "src", "lib", "data.ts"), "utf8").catch(() => "");

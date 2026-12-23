@@ -62,7 +62,7 @@ function runNodeScript(scriptName) {
 }
 
 async function hasBuiltData() {
-  const partsDir = path.join(ROOT, "public", "data", "parts");
+  const partsDir = path.join(ROOT, "data", "parts");
   try {
     const files = await fs.readdir(partsDir);
     return files.some((file) => file.endsWith(".json"));

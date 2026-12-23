@@ -70,7 +70,7 @@ type DescriptionStats = {
 async function getDescriptionStats(index: SearchPart[]): Promise<DescriptionStats> {
   const shardIds = [...new Set(index.map((part) => part.shard))];
   const stats: DescriptionStats = { underForty: 0, fortyToSeventyNine: 0, eightyPlus: 0 };
-  const dataDirectory = path.join(process.cwd(), "public", "data", "parts");
+  const dataDirectory = path.join(process.cwd(), "data", "parts");
 
   for (let offset = 0; offset < shardIds.length; offset += 8) {
     const shards = await Promise.all(
@@ -260,7 +260,7 @@ export default async function SeoDetailsPage() {
           <Table minWidth="760px">
             <thead><tr><th>User-agent group</th><th>Policy</th><th>Disallowed paths</th></tr></thead>
             <tbody>
-              <tr><td>Default: <code>*</code></td><td>Allow <code>/</code></td><td><code>/api/</code>, <code>/data/</code>, <code>/seo-details</code>, <code>/seo-details/</code></td></tr>
+              <tr><td>Default: <code>*</code></td><td>Allow <code>/</code></td><td><code>/api/</code>, <code>/seo-details</code>, <code>/seo-details/</code></td></tr>
               <tr><td>Named AI crawlers</td><td>Allow <code>/</code>; same disallow list</td><td>{AI_CRAWLERS.map((crawler) => <span className="seo-pill" key={crawler}>{crawler}</span>)}</td></tr>
               <tr><td>Sitemap</td><td colSpan={2}>{site.domain}/sitemap-index.xml</td></tr>
             </tbody>

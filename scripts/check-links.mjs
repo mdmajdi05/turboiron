@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const appDir = path.join(root, "src", "app");
-const dataDir = path.join(root, "public", "data");
+const dataDir = path.join(root, "data");
 const errors = [];
 
 async function readJson(name) {

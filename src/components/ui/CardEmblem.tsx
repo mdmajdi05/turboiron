@@ -9,9 +9,8 @@ type CardEmblemProps = {
 };
 
 /**
- * Brand-specific card artwork. The vector glyph sits inside a restrained,
- * machined instrument plate inspired by TurboIron's turbine-and-metal logo.
- * Utility icons remain in Icon.tsx; this component is for decorative card art.
+ * Redesigned dual-tone industrial badge plate.
+ * Uses clean geometric framing and steel-blue accents without heavy metallic clutter.
  */
 export function CardEmblem({ name, size = 48, className = "" }: CardEmblemProps) {
   return (
@@ -21,18 +20,19 @@ export function CardEmblem({ name, size = 48, className = "" }: CardEmblemProps)
       aria-hidden="true"
     >
       <svg className="card-emblem-plate" viewBox="0 0 64 64" fill="none" focusable="false">
-        <rect x="1.5" y="1.5" width="61" height="61" rx="15" fill="#E9EFF6" stroke="#C8D4E2" />
-        <rect x="6" y="6" width="52" height="52" rx="11" fill="#F8FAFC" stroke="#D9E2EC" />
-        <circle cx="32" cy="32" r="21" fill="#EDF3F9" stroke="#D1DCE8" />
-        <circle cx="32" cy="32" r="16.5" stroke="#DCE5EE" strokeWidth="1.2" strokeDasharray="1.8 3.6" />
-        <path d="M32 10.8a21.2 21.2 0 0 1 15 6.2" stroke="#2C6CB8" strokeWidth="3" strokeLinecap="round" />
-        <path d="M12 32h4M48 32h4M32 12v4M32 48v4" stroke="#B5C4D4" strokeWidth="1.2" strokeLinecap="round" />
-        <circle cx="11.5" cy="11.5" r="1.35" fill="#AFBDCC" />
-        <circle cx="52.5" cy="52.5" r="1.35" fill="#AFBDCC" />
-        <circle cx="48.2" cy="15.5" r="2" fill="#2C6CB8" />
+        <defs>
+          <linearGradient id="ti-plate-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#EFF6FF" />
+            <stop offset="100%" stopColor="#DBEAFE" />
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#ti-plate-bg)" stroke="#BFDBFE" strokeWidth="1.5" />
+        <rect x="8" y="8" width="48" height="48" rx="12" fill="#FFFFFF" fillOpacity="0.72" />
+        <path d="M18 8h28" stroke="#2563EB" strokeOpacity="0.45" strokeWidth="2.2" strokeLinecap="round" />
+        <circle cx="52" cy="12" r="2.2" fill="#2563EB" />
       </svg>
       <span className="card-emblem-glyph">
-        <Icon name={name} size={Math.round(size * 0.48)} strokeWidth={1.8} />
+        <Icon name={name} size={Math.round(size * 0.46)} strokeWidth={1.9} />
       </span>
     </span>
   );
